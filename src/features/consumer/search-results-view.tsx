@@ -196,6 +196,12 @@ export function SearchResultsView({
     ["reviews", "Most reviewed"],
   ] as const;
 
+  // Always offer the distance in use, whatever default the server is set to.
+  const distanceM = filters?.distanceM ?? 12000;
+  const distanceOptions = [...new Set([2000, 5000, 12000, 25000, 50000, distanceM])].sort(
+    (a, b) => a - b,
+  );
+
   function hrefFor(next: Record<string, string | null | undefined>) {
     return buildSearchHref({
       query,
@@ -235,7 +241,7 @@ export function SearchResultsView({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
       <BackLink href="/" />
       <SearchBox
         initialQuery={query}
@@ -245,7 +251,7 @@ export function SearchResultsView({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-ink text-2xl text-pretty sm:text-3xl">
+          <h1 className="font-display text-ink text-3xl text-pretty sm:text-4xl">
             {response.query.itemTerms[0]
               ? `Best matches for “${response.query.itemTerms[0]}”`
               : response.query.serviceTerms[0]
@@ -312,12 +318,18 @@ export function SearchResultsView({
               href={hrefFor({ sort: value, page: "1" })}
               scroll={false}
               className={cn(
-                "inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm",
+                "inline-flex min-h-11 shrink-0 items-center px-2 text-sm",
                 sort === value ||
                   (value === "recommended" && (sort === "relevance" || !sort))
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground",
+                  ? "text-foreground font-semibold underline decoration-2 underline-offset-8"
+                  : "text-muted-foreground hover:text-foreground",
               )}
+              aria-current={
+                sort === value ||
+                (value === "recommended" && (sort === "relevance" || !sort))
+                  ? "true"
+                  : undefined
+              }
             >
               {label}
             </Link>
@@ -325,7 +337,7 @@ export function SearchResultsView({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)_320px]">
+      <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)_minmax(300px,30%)] lg:gap-10">
         <aside
           className={cn("h-fit space-y-4", filtersOpen ? "block" : "hidden lg:block")}
           aria-label="Filters"
@@ -392,18 +404,18 @@ export function SearchResultsView({
                 Distance
               </Label>
               <Select
-                value={String(filters?.distanceM ?? 12000)}
+                value={String(distanceM)}
                 onValueChange={(value) => navigate({ radius_m: value })}
               >
                 <SelectTrigger id="distance-filter" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="2000">Within 2 km</SelectItem>
-                  <SelectItem value="5000">Within 5 km</SelectItem>
-                  <SelectItem value="12000">Within 12 km</SelectItem>
-                  <SelectItem value="25000">Within 25 km</SelectItem>
-                  <SelectItem value="50000">Any distance</SelectItem>
+                  {distanceOptions.map((metres) => (
+                    <SelectItem key={metres} value={String(metres)}>
+                      {metres === 50000 ? "Any distance" : `Within ${metres / 1000} km`}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -492,7 +504,7 @@ export function SearchResultsView({
         </aside>
 
         <section
-          className={cn("space-y-4", mobileMap && "hidden lg:block")}
+          className={cn("border-border border-t", mobileMap && "hidden lg:block")}
           aria-label="Search results"
           aria-busy={navigating}
         >
@@ -501,9 +513,7 @@ export function SearchResultsView({
               className="border-accent/30 bg-accent/8 space-y-3 rounded-2xl border border-dashed p-3 sm:p-4"
               aria-label="Sponsored results"
             >
-              <p className="text-accent text-xs font-medium tracking-wide uppercase">
-                Sponsored
-              </p>
+              <p className="text-accent text-xs font-medium">Sponsored</p>
               {response.sponsored.map((item) => (
                 <SponsoredResultCard key={item.placementId} result={item} />
               ))}
@@ -524,13 +534,17 @@ export function SearchResultsView({
                 id={`result-${result.businessId}`}
                 tabIndex={-1}
                 className={cn(
-                  "rounded-2xl ring-offset-2 transition",
-                  activeSelectedId === result.businessId && "ring-sea/60 ring-2",
+                  "scroll-mt-24 outline-none",
+                  activeSelectedId === result.businessId && "bg-secondary",
                 )}
                 onMouseEnter={() => selectBusinessSoon(result.businessId)}
                 onFocus={() => selectBusiness(result.businessId)}
               >
-                <BusinessResultCard result={result} priority={index === 0} />
+                <BusinessResultCard
+                  result={result}
+                  priority={index === 0}
+                  number={index + 1}
+                />
               </div>
             ))
           )}
@@ -547,20 +561,12 @@ export function SearchResultsView({
 
         <aside
           className={cn(
-            "ap-surface relative h-fit overflow-hidden rounded-3xl shadow-[0_20px_50px_-24px_rgb(15_23_42/0.35)] ring-1 ring-black/5 [contain:layout_paint]",
+            "border-border relative isolate h-fit overflow-hidden rounded-xl border [contain:layout_paint]",
             mobileMap ? "block" : "hidden lg:block",
             "lg:sticky lg:top-[var(--ap-header-offset)]",
           )}
           aria-label="Map"
         >
-          <div className="pointer-events-none absolute top-3 right-3 left-3 z-20 flex items-center justify-between">
-            <span className="bg-card text-foreground rounded-full px-3 py-1.5 text-xs font-medium shadow-sm ring-1 ring-black/5">
-              Explore nearby
-            </span>
-            <span className="bg-card text-muted-foreground rounded-full px-2.5 py-1.5 text-[11px] ring-1 ring-black/5">
-              {markers.length} places
-            </span>
-          </div>
           {desktopMap || mobileMap ? (
             <DiscoveryMapPanel
               center={location.position}

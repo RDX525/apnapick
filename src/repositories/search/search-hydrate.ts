@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ParsedSearchQuery, SearchCandidate } from "@/domain/search/types";
+import { isImportedCatalogListing } from "@/lib/business/imported-catalog";
 import { createPublicSupabaseClient } from "@/lib/db/supabase-public";
 import { createLogger } from "@/lib/logging/logger";
 import { pickCoverPhotoUrl } from "@/lib/media/photo-url";
@@ -42,7 +43,7 @@ export async function hydrateSearchCandidates(
     categoriesRes,
     hoursRes,
   ] = await Promise.all([
-    supabase.from("businesses").select("id, phone, metadata").in("id", ids),
+    supabase.from("businesses").select("id, phone, metadata, is_claimed").in("id", ids),
     supabase
       .from("products")
       .select("business_id, name, price_cents, is_available, deleted_at")
@@ -94,9 +95,14 @@ export async function hydrateSearchCandidates(
   const closedIsKnown = new Set<string>(
     hoursRes.error ? ids : (hoursRes.data ?? []).map((row) => String(row.business_id)),
   );
+  const priceIsUnknown = new Set<string>();
   for (const row of phonesRes.data ?? []) {
     const metadata = row.metadata as Record<string, unknown> | null;
     if (metadata?.temporarilyClosed === true) closedIsKnown.add(row.id as string);
+    // Imported rows all share a default price level nobody set.
+    if (!row.is_claimed && isImportedCatalogListing(row.id as string, metadata)) {
+      priceIsUnknown.add(row.id as string);
+    }
   }
 
   const phoneById = new Map<string, string | null>();
@@ -193,6 +199,7 @@ export async function hydrateSearchCandidates(
 
     return {
       ...candidate,
+      priceLevel: priceIsUnknown.has(candidate.businessId) ? null : candidate.priceLevel,
       openNow:
         candidate.openNow === false && !closedIsKnown.has(candidate.businessId)
           ? null

@@ -25,7 +25,11 @@ import {
   type PhotoDraft,
 } from "@/domain/onboarding/types";
 import { computeCompleteness } from "@/services/onboarding/completeness";
-import { loadLocalDraft, saveLocalDraft, clearLegacyAnonymousDraft } from "@/services/onboarding/draft-persistence";
+import {
+  loadLocalDraft,
+  saveLocalDraft,
+  clearLegacyAnonymousDraft,
+} from "@/services/onboarding/draft-persistence";
 import { findDuplicateCandidates } from "@/services/onboarding/duplicate-detection";
 import {
   photoErrorMessage,
@@ -574,7 +578,9 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
       setErrors([message]);
       setSaveStatus("error");
       setSaveError("Your draft is safe, but submission did not complete.");
-      if (/find business|claim this business|already exists in that area/i.test(message)) {
+      if (
+        /find business|claim this business|already exists in that area/i.test(message)
+      ) {
         const q = [draft.name, draft.suburb].filter((part) => part.trim()).join(" ");
         if (q.trim()) setFindQuery(q);
         setStep(0);
@@ -617,7 +623,9 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
                         ? "Offline · saved on this device"
                         : "Sync failed"}
             </p>
-            {userId && (saveStatus === "error" || saveStatus === "offline") && saveError ? (
+            {userId &&
+            (saveStatus === "error" || saveStatus === "offline") &&
+            saveError ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-destructive text-xs">{saveError}</span>
                 <Button
@@ -650,7 +658,7 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
                 disabled={i > maxStepReached}
                 aria-current={i === step ? "step" : undefined}
                 className={cn(
-                  "min-h-11 rounded-full px-3 py-2 text-xs whitespace-nowrap",
+                  "min-h-11 rounded-lg px-3 py-2 text-xs whitespace-nowrap",
                   i > maxStepReached && "cursor-not-allowed opacity-50",
                   i === step
                     ? "bg-primary text-primary-foreground"
@@ -890,7 +898,7 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
                           })
                         }
                         className={cn(
-                          "min-h-11 rounded-full px-3 py-2 text-sm",
+                          "min-h-11 rounded-lg px-3 py-2 text-sm",
                           on
                             ? "bg-primary text-primary-foreground"
                             : "bg-secondary text-secondary-foreground",
@@ -1011,16 +1019,22 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
                   <Select
                     value={draft.suburb || undefined}
                     onValueChange={(value) => {
-                      const area = LIVE_NEIGHBOURHOODS.find((item) => item.label === value);
+                      const area = LIVE_NEIGHBOURHOODS.find(
+                        (item) => item.label === value,
+                      );
                       update({
                         suburb: value,
-                        ...(area && pinMatchesCentroid(latestDraft.current.lat, latestDraft.current.lng)
+                        ...(area &&
+                        pinMatchesCentroid(
+                          latestDraft.current.lat,
+                          latestDraft.current.lng,
+                        )
                           ? { lat: area.position.lat, lng: area.position.lng }
                           : {}),
                       });
                     }}
                   >
-                    <SelectTrigger id="onboarding-suburb" className="w-full min-h-11">
+                    <SelectTrigger id="onboarding-suburb" className="min-h-11 w-full">
                       <SelectValue placeholder="Kharadi, Wagholi, or Lohegaon" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1522,7 +1536,7 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
               <p className="text-muted-foreground text-sm">
                 This is how your profile will appear to customers.
               </p>
-              <article className="ap-surface overflow-hidden rounded-[1.75rem]">
+              <article className="ap-surface overflow-hidden rounded-2xl">
                 <div className="ap-media-gradient relative min-h-40">
                   {draft.photos.find((p) => p.role === "cover")?.previewUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -1623,15 +1637,17 @@ export function OnboardingWizard({ userId = null }: { userId?: string | null }) 
                 <div className="border-border/70 rounded-xl border p-4">
                   <p className="font-medium">Already listed?</p>
                   <p className="text-muted-foreground mt-1 text-sm">
-                    Claim lives on step 1 — Find business. Search your name and tap
-                    Claim this business. Don’t create a second listing.
+                    Claim lives on step 1 — Find business. Search your name and tap Claim
+                    this business. Don’t create a second listing.
                   </p>
                   <Button
                     type="button"
                     variant="outline"
                     className="mt-3 min-h-10"
                     onClick={() =>
-                      openClaimSearch([draft.name, draft.suburb].filter(Boolean).join(" "))
+                      openClaimSearch(
+                        [draft.name, draft.suburb].filter(Boolean).join(" "),
+                      )
                     }
                   >
                     Find and claim existing listing

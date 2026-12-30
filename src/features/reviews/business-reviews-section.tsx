@@ -87,15 +87,17 @@ export function BusinessReviewsSection({
   return (
     <section aria-labelledby="reviews-heading" className="space-y-6">
       <div>
-        <h2 id="reviews-heading" className="font-display text-ink text-2xl">
+        <h2 id="reviews-heading" className="font-display text-ink text-3xl">
           Reviews
         </h2>
-        <p className="text-muted-foreground mt-1 text-sm">
-          From people who have visited.
-        </p>
+        {bundle.summary.count === 0 ? (
+          <p className="text-muted-foreground mt-2">
+            No reviews yet. Been here? Yours would be the first.
+          </p>
+        ) : null}
       </div>
 
-      <RatingSummaryPanel summary={bundle.summary} />
+      {bundle.summary.count > 0 ? <RatingSummaryPanel summary={bundle.summary} /> : null}
 
       <ReviewComposer
         key={bundle.ownReview?.id ?? "new-review"}
@@ -119,17 +121,11 @@ export function BusinessReviewsSection({
       />
 
       <ul className="space-y-4">
-        {bundle.reviews.length === 0 ? (
-          <li className="border-border/80 text-muted-foreground rounded-2xl border border-dashed px-5 py-8 text-center text-sm">
-            Be the first to review this place.
+        {bundle.reviews.map((review) => (
+          <li key={review.id}>
+            <ReviewCard review={review} canReply={viewerCanReply} onChanged={refresh} />
           </li>
-        ) : (
-          bundle.reviews.map((review) => (
-            <li key={review.id}>
-              <ReviewCard review={review} canReply={viewerCanReply} onChanged={refresh} />
-            </li>
-          ))
-        )}
+        ))}
       </ul>
     </section>
   );

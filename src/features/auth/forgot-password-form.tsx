@@ -57,10 +57,7 @@ export function ForgotPasswordForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="ap-glass-premium mt-8 space-y-5 rounded-[1.75rem] p-6 sm:p-7"
-    >
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       {sent ? (
         <div role="status" className="ap-status-success rounded-2xl border p-4">
           <p className="font-semibold">Check your inbox</p>

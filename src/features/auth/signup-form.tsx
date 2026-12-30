@@ -105,10 +105,7 @@ export function SignupForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="ap-glass-premium mt-8 space-y-5 rounded-[1.75rem] p-6 sm:p-7"
-    >
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       {process.env.NODE_ENV === "development" && !configured ? (
         <p className="ap-inset text-muted-foreground rounded-xl px-3 py-2.5 text-xs leading-relaxed">
           Supabase Auth is not configured. Continue starts onboarding for local
@@ -211,7 +208,7 @@ export function SignupForm({ configured }: { configured: boolean }) {
           Use at least 8 characters and avoid a password used elsewhere.
         </p>
       </div>
-      <Button type="submit" size="lg" className="ap-cta-glow w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Creating…" : "Create account"}
       </Button>
       <p className="border-border/70 text-muted-foreground border-t pt-5 text-center text-sm">

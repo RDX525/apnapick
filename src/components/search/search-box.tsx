@@ -62,8 +62,7 @@ export function SearchBox({
       onSubmit={onSubmit}
       role="search"
       className={cn(
-        "ap-glass w-full min-w-0 rounded-[1.55rem] p-1.5 sm:rounded-[1.75rem] sm:p-2",
-        size === "compact" && "rounded-2xl",
+        "bg-card border-input focus-within:border-ring focus-within:ring-ring/25 w-full min-w-0 rounded-xl border p-1.5 focus-within:ring-3 sm:p-2",
         className,
       )}
     >
@@ -82,8 +81,8 @@ export function SearchBox({
             autoFocus={autoFocus}
             autoComplete="off"
             className={cn(
-              "h-11 border-0 bg-transparent text-base shadow-none focus-visible:ring-0 sm:h-12",
-              size === "compact" && "h-11 text-sm",
+              "text-foreground h-11 border-0 bg-transparent px-1 text-base shadow-none focus-visible:bg-transparent focus-visible:ring-0 sm:h-12 md:text-lg dark:bg-transparent dark:focus-visible:bg-transparent",
+              size === "compact" && "sm:h-11 md:text-base",
             )}
           />
         </div>
@@ -92,14 +91,14 @@ export function SearchBox({
           <label className="sr-only" htmlFor="apnapick-location">
             Location
           </label>
-          <div className="min-w-0 flex-1 sm:min-w-[11rem] sm:flex-none">
+          <div className="sm:border-border min-w-0 flex-1 sm:min-w-[11rem] sm:flex-none sm:border-l">
             <AreaSelect
               id="apnapick-location"
               value={area}
               onChange={setArea}
               locating={locating}
               placeLabel={placeLabel}
-              className="h-11 rounded-full text-sm"
+              className="text-foreground h-11 text-sm sm:border-0 dark:bg-transparent"
             />
           </div>
 
@@ -108,7 +107,7 @@ export function SearchBox({
             size="lg"
             disabled={pending}
             aria-label={pending ? "Searching" : "Search"}
-            className="size-11 min-h-11 flex-none rounded-full p-0 sm:min-w-[6.5rem] sm:px-5"
+            className="size-11 min-h-11 flex-none p-0 sm:min-w-[7.5rem] sm:px-6"
           >
             <ArrowRight className="size-4 sm:hidden" aria-hidden />
             <span className="hidden sm:inline">{pending ? "Searching…" : "Search"}</span>

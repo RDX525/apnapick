@@ -2,7 +2,6 @@
 
 import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Atmosphere } from "@/components/brand/atmosphere";
 import { SiteHeader } from "@/components/layout/site-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WorkspaceTopbar } from "@/components/layout/workspace-topbar";
@@ -26,7 +25,6 @@ export function AdaptiveSiteChrome({ children }: { children: ReactNode }) {
       <InAppNavigationTracker />
       {!focused ? (
         <>
-          <Atmosphere />
           <SiteHeader />
           <LocationAccessDialog />
         </>

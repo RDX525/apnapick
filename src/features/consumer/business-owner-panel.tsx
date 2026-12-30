@@ -25,15 +25,15 @@ export function BusinessOwnerPanel({
   }, [businessId]);
 
   return (
-    <div className="border-border/70 bg-mist rounded-2xl border p-5">
-      <p className="text-muted-foreground text-sm">
+    <div className="border-border border-t pt-6">
+      <p className="text-muted-foreground">
         {isOwner
           ? "Keep this listing accurate for customers."
           : isClaimed
             ? "See something that needs correcting?"
             : "Do you manage this business?"}
       </p>
-      <Button asChild variant="outline" className="mt-3 min-h-10 w-full">
+      <Button asChild variant="outline" className="mt-3">
         <Link
           href={
             isOwner

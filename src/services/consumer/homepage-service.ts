@@ -13,8 +13,11 @@ import type { HomepageContent } from "@/domain/consumer/types";
 import { createLogger } from "@/lib/logging/logger";
 import { hasSupabaseConfig } from "@/config/env";
 import { defaultDiscoveryLocation } from "@/lib/geo/default-location";
-import { listBusinessesInArea } from "@/repositories/consumer/business-repository";
-import { galleryCount, keepLive } from "@/services/consumer/homepage-content";
+import {
+  listBusinessesInArea,
+  listPublishedBusinesses,
+} from "@/repositories/consumer/business-repository";
+import { groupByNeighbourhood, keepLive } from "@/services/consumer/homepage-content";
 import { createSearchEngine } from "@/services/search/get-search-service";
 import type { SearchAnalyticsService } from "@/services/search/search-analytics-service";
 import { SearchService } from "@/services/search/search-service";
@@ -39,9 +42,10 @@ const AREAS: HomepageContent["areas"] = DEFAULT_AREAS.map((area) => ({ ...area }
 
 const EMPTY_CONTENT: HomepageContent = {
   searches: [],
-  categories: DEFAULT_CATEGORIES.map((category) => ({ ...category })),
+  categories: DEFAULT_CATEGORIES.map((category) => ({ ...category, total: null })),
   areas: AREAS,
   popularItems: [],
+  neighbourhoods: [],
   services: [],
 };
 
@@ -90,23 +94,23 @@ async function loadHomepageContent(): Promise<HomepageContent> {
     AREAS,
     async (area) => (await listBusinessesInArea(area.slug)).length,
   );
+  const { items: published } = await listPublishedBusinesses(200);
   const popularItems = await keepLive(POPULAR_ITEMS, (item) => countHref(item.href));
   const services = await keepLive(COMMON_SERVICES, (item) => countHref(item.href));
 
   return {
     searches: searches.map(({ item, total }) => ({ query: item, total })),
-    categories: categories.map(({ item }) => ({ ...item })),
+    categories: categories.map(({ item, total }) => ({ ...item, total })),
     areas: areas.map(({ item }) => item),
-    popularItems: popularItems
-      .slice(0, galleryCount(popularItems.length))
-      .map(({ item }) => ({ ...item })),
+    popularItems: popularItems.map(({ item, total }) => ({ ...item, total })),
+    neighbourhoods: groupByNeighbourhood(published),
     services: services.map(({ item }) => ({ ...item })),
   };
 }
 
 const loadCachedHomepageContent = unstable_cache(
   loadHomepageContent,
-  ["homepage-content-v8"],
+  ["homepage-content-v9"],
   {
     revalidate: HOMEPAGE_REVALIDATE_SECONDS,
     tags: ["homepage", "published-businesses"],

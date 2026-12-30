@@ -205,11 +205,7 @@ export function DashboardShell({
 
   return (
     <div className="relative flex-1 overflow-x-clip">
-      <div
-        className="ap-section-glow pointer-events-none absolute inset-x-0 top-0 h-64"
-        aria-hidden
-      />
-      <main className="relative mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr] lg:py-10">
+      <main className="relative mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr] lg:py-10">
         <div className="ap-glass overflow-hidden rounded-2xl lg:hidden">
           <div className="flex min-h-16 items-center gap-3 px-4">
             <div className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-xl">
@@ -253,12 +249,9 @@ export function DashboardShell({
         </div>
 
         <aside className="hidden h-fit lg:sticky lg:top-[var(--ap-header-offset)] lg:block">
-          <div className="ap-glass overflow-hidden rounded-2xl">
+          <div className="border-border overflow-hidden rounded-xl border">
             <div className="ap-brand-panel border-brand-on/10 border-b px-4 py-5">
-              <p className="text-brand-on/70 text-xs tracking-[0.18em] uppercase">
-                Business
-              </p>
-              <p className="font-display mt-1 truncate text-xl">
+              <p className="font-display truncate text-xl">
                 {workspace.profile.name || "Your business"}
               </p>
               <div className="mt-3 flex items-center gap-2">
@@ -277,7 +270,7 @@ export function DashboardShell({
               />
             </div>
             <nav
-              className="max-h-[70vh] overflow-y-auto p-2"
+              className="max-h-[calc(100dvh-20rem)] overflow-y-auto p-2"
               aria-label="Business dashboard"
             >
               <DashboardNavLinks activePath={activePath} />

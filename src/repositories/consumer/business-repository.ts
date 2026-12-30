@@ -10,6 +10,8 @@ import { PUBLIC_DATA_REVALIDATE_SECONDS } from "@/lib/cache/public-data";
 import { createPublicSupabaseClient } from "@/lib/db/supabase-public";
 import { createLogger } from "@/lib/logging/logger";
 import { pickCoverPhotoUrl, resolvePhotoUrl } from "@/lib/media/photo-url";
+import { isImportedCatalogListing } from "@/lib/business/imported-catalog";
+import { pointFromGeom } from "@/lib/geo/point-from-geom";
 import { hasSupabaseConfig } from "@/config/env";
 
 const log = createLogger({ module: "business-repository" });
@@ -28,6 +30,18 @@ function visibleBusinessDescription(row: {
   return metadata.source === "openstreetmap"
     ? (description?.replaceAll("_", " ") ?? null)
     : description;
+}
+
+/** Imported rows all share a default price level nobody set; don't show it. */
+function knownPriceLevel(row: {
+  id: unknown;
+  price_level?: unknown;
+  is_claimed?: unknown;
+  metadata?: unknown;
+}): number | null {
+  const metadata = row.metadata as Record<string, unknown> | null;
+  if (!row.is_claimed && isImportedCatalogListing(String(row.id), metadata)) return null;
+  return (row.price_level as number | null) ?? null;
 }
 
 async function queryPublishedBusinesses(
@@ -121,7 +135,7 @@ async function queryPublishedBusinesses(
       description: visibleBusinessDescription(row),
       avgRating: Number(row.avg_rating ?? 0),
       reviewCount: Number(row.review_count ?? 0),
-      priceLevel: (row.price_level as number | null) ?? null,
+      priceLevel: knownPriceLevel(row),
       isClaimed: Boolean(row.is_claimed),
       isVerified: Boolean(row.verified_at),
       openNow: null,
@@ -145,7 +159,7 @@ async function queryPublishedBusinesses(
 
 const loadCachedPublishedBusinesses = unstable_cache(
   queryPublishedBusinesses,
-  ["published-businesses-v3"],
+  ["published-businesses-v4"],
   { revalidate: PUBLIC_DATA_REVALIDATE_SECONDS, tags: ["published-businesses"] },
 );
 
@@ -204,9 +218,11 @@ async function queryBusinessBySlug(
     suburb: string | null;
     city: string | null;
     postcode: string | null;
+    geom: unknown;
     is_primary: boolean;
   }[];
   const loc = locations.find((l) => l.is_primary) ?? locations[0] ?? null;
+  const point = pointFromGeom(loc?.geom);
 
   const cats = (data.business_categories ?? []) as unknown as {
     categories: { name: string; slug: string } | null;
@@ -388,7 +404,7 @@ async function queryBusinessBySlug(
     about: visibleBusinessDescription(data),
     avgRating: Number(data.avg_rating ?? 0),
     reviewCount: Number(data.review_count ?? 0),
-    priceLevel: (data.price_level as number | null) ?? null,
+    priceLevel: knownPriceLevel(data),
     isClaimed: Boolean(data.is_claimed),
     isVerified: Boolean(data.verified_at),
     openNow: null,
@@ -401,8 +417,8 @@ async function queryBusinessBySlug(
       .filter((s): s is string => Boolean(s)),
     matchedItem: null,
     coverImageUrl: resolvedPhotos[0]?.url ?? null,
-    lat: null,
-    lng: null,
+    lat: point?.lat ?? null,
+    lng: point?.lng ?? null,
     phone: (data.phone as string | null) ?? null,
     website: (data.website as string | null) ?? null,
     email: (data.email as string | null) ?? null,
@@ -422,7 +438,7 @@ async function queryBusinessBySlug(
 
 const loadCachedBusinessBySlug = unstable_cache(
   queryBusinessBySlug,
-  ["business-by-slug"],
+  ["business-by-slug-v3"],
   { revalidate: PUBLIC_DATA_REVALIDATE_SECONDS, tags: ["published-businesses"] },
 );
 
@@ -452,7 +468,7 @@ export async function listBusinessesByCategoryArea(
 
 /** Published listings shown on an area page. */
 export const listBusinessesInArea = cache(async (slug: string) => {
-  const { items } = await listPublishedBusinesses(80);
+  const { items } = await listPublishedBusinesses(200);
   if (slug === "pune") return items;
   return items.filter((business) => {
     const suburb = business.suburb?.toLowerCase().replace(/\s+/g, "-");

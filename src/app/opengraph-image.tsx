@@ -13,13 +13,13 @@ export default function OpenGraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#07131a",
-        color: "#f8fafc",
+        background: "#4a1036",
+        color: "#fff7fb",
         padding: "72px",
       }}
     >
       <div style={{ display: "flex", fontSize: 42, letterSpacing: "-0.04em" }}>
-        Apna<span style={{ color: "#65c9d1" }}>Pick</span>
+        Apna<span style={{ color: "#f0a8cf" }}>Pick</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         <div
@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
         >
           What are you looking for?
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: "#a8b1c2" }}>
+        <div style={{ display: "flex", fontSize: 28, color: "#e9cbdc" }}>
           The dish, the service, the budget. Found nearby.
         </div>
       </div>

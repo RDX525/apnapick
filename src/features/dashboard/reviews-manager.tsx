@@ -44,7 +44,7 @@ export function ReviewsManagerPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm">
-                  <Star className="fill-accent text-accent size-4" aria-hidden />
+                  <Star className="fill-star text-star size-4" aria-hidden />
                   {review.rating}
                   <span className="text-muted-foreground">{review.authorName}</span>
                   <StatusBadge status={review.status} />

@@ -1,8 +1,33 @@
-/** A gallery only looks intentional at these sizes: 3, 6, or 7 tiles. */
-export function galleryCount(available: number): number {
-  if (available >= 7) return 7;
-  if (available >= 6) return 6;
-  return available >= 3 ? 3 : 0;
+import type { ConsumerBusinessCard, HomepageContent } from "@/domain/consumer/types";
+import { describeListing } from "@/lib/business/listing-kind";
+
+/** The busiest neighbourhoods first, each with a handful of its places. */
+export function groupByNeighbourhood(
+  businesses: Pick<
+    ConsumerBusinessCard,
+    "slug" | "name" | "suburb" | "description" | "categoryLabel"
+  >[],
+  maxGroups = 4,
+  maxPlaces = 6,
+): HomepageContent["neighbourhoods"] {
+  const groups = new Map<string, HomepageContent["neighbourhoods"][number]>();
+  for (const business of businesses) {
+    const name = business.suburb?.trim();
+    if (!name) continue;
+    const group = groups.get(name) ?? { name, total: 0, places: [] };
+    group.total += 1;
+    // Skip repeats of a chain so the short list shows different places.
+    const repeated = group.places.some((place) => place.name === business.name);
+    if (!repeated && group.places.length < maxPlaces) {
+      group.places.push({
+        slug: business.slug,
+        name: business.name,
+        kind: describeListing(business.description, business.categoryLabel).kind,
+      });
+    }
+    groups.set(name, group);
+  }
+  return [...groups.values()].sort((a, b) => b.total - a.total).slice(0, maxGroups);
 }
 
 /** Keep the items whose live count is above zero, in their original order. */

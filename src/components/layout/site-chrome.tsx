@@ -47,10 +47,10 @@ export function SiteHeader({ className }: { className?: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className="sticky top-0 z-50 px-3 [padding-top:var(--ap-chrome-top)] sm:px-4">
+      <div className="ap-sticky-chrome sticky top-0 z-50 [padding-top:var(--ap-chrome-top)]">
         <header
           className={cn(
-            "ap-sticky-chrome mx-auto flex h-12 max-w-6xl items-center justify-between gap-2 rounded-[1.35rem] px-2.5 sm:h-16 sm:gap-3 sm:rounded-2xl sm:px-5",
+            "mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6",
             className,
           )}
         >
@@ -60,7 +60,7 @@ export function SiteHeader({ className }: { className?: string }) {
             onClick={handleHomeClick}
             className="group focus-visible:ring-ring flex min-h-11 shrink-0 items-center rounded-sm outline-none focus-visible:ring-2"
           >
-            <span className="font-display text-ink text-[1.45rem] tracking-tight sm:text-2xl">
+            <span className="font-display text-ink text-2xl">
               Apna<span className="ap-brand-pick">Pick</span>
             </span>
           </Link>
@@ -77,8 +77,8 @@ export function SiteHeader({ className }: { className?: string }) {
                   aria-current={active ? "page" : undefined}
                   className={
                     active
-                      ? "bg-secondary text-foreground inline-flex min-h-11 items-center rounded-full px-3 text-sm"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors"
+                      ? "text-foreground inline-flex min-h-11 items-center px-3 text-sm font-medium underline decoration-2 underline-offset-8"
+                      : "text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center px-3 text-sm transition-colors"
                   }
                 >
                   {link.label}
@@ -119,7 +119,7 @@ export function SiteHeader({ className }: { className?: string }) {
             <div className="hidden lg:block">
               <ThemeMenu />
             </div>
-            <Button asChild size="sm" className="ap-cta-glow hidden min-h-11 px-3 sm:inline-flex">
+            <Button asChild size="sm" className="hidden min-h-11 px-3 sm:inline-flex">
               <Link
                 href="/business/onboarding"
                 scroll
@@ -137,7 +137,7 @@ export function SiteHeader({ className }: { className?: string }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="size-10 min-h-10 min-w-10 rounded-full px-0 lg:hidden"
+                className="size-10 min-h-10 min-w-10 px-0 lg:hidden"
                 aria-expanded={open}
               >
                 {open ? (

@@ -108,7 +108,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
     return (
       <div
         role="status"
-        className="ap-glass-premium text-muted-foreground mt-8 rounded-[1.75rem] p-6 text-sm"
+        className="ap-surface text-muted-foreground mt-8 rounded-2xl p-6 text-sm"
       >
         Verifying your secure reset link…
       </div>
@@ -117,7 +117,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
 
   if (sessionStatus === "invalid") {
     return (
-      <div role="alert" className="ap-glass-premium mt-8 space-y-4 rounded-[1.75rem] p-6">
+      <div role="alert" className="ap-surface mt-8 space-y-4 rounded-2xl p-6">
         <p className="text-destructive text-sm">
           This reset link is invalid or has expired.
         </p>
@@ -129,10 +129,7 @@ export function ResetPasswordForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="ap-glass-premium mt-8 space-y-5 rounded-[1.75rem] p-6 sm:p-7"
-    >
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       {error ? (
         <p role="alert" className="text-destructive text-sm">
           {error}

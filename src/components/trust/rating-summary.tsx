@@ -22,7 +22,7 @@ export function RatingStars({
         return (
           <Star
             key={i}
-            className={cn(dim, filled ? "fill-accent text-accent" : "text-border")}
+            className={cn(dim, filled ? "fill-star text-star" : "text-border")}
             aria-hidden
           />
         );

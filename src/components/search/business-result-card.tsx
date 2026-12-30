@@ -1,6 +1,6 @@
 import { memo } from "react";
 import Link from "next/link";
-import { Eye, MapPin, MessageCircle, Navigation, Phone, Star } from "lucide-react";
+import { MessageCircle, Navigation, Phone, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { VerifiedBadge, ClaimedBadge } from "@/components/trust/verified-badge";
@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 import type { RankedSearchResult } from "@/domain/search/types";
 import type { ConsumerBusinessCard } from "@/domain/consumer/types";
 import { BusinessImage } from "@/components/media/business-image";
-import { CategoryIcon } from "@/components/media/discovery-icon";
+import { getSeoCategory } from "@/config/seo-taxonomy";
+import { describeListing } from "@/lib/business/listing-kind";
 import { isUsableImageSrc } from "@/lib/media/photo-url";
 
 type CardModel = {
@@ -45,7 +46,7 @@ function fromSearchResult(result: RankedSearchResult): CardModel {
     distanceM: result.distanceM,
     suburb: result.suburb,
     city: result.city,
-    categoryLabel: result.categories?.[0] ?? null,
+    categoryLabel: getSeoCategory(result.categories?.[0] ?? "")?.name ?? null,
     matchedItem: result.matchedItemName,
     matchedItemPriceCents: result.matchedItemPriceCents,
     phone: result.phone,
@@ -93,6 +94,8 @@ type Props = {
   business?: ConsumerBusinessCard;
   className?: string;
   priority?: boolean;
+  /** Position in the list, matching the numbered pin on the map. */
+  number?: number;
   selected?: boolean;
   onSelect?: () => void;
 };
@@ -102,6 +105,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
   business,
   className,
   priority = false,
+  number,
   selected,
   onSelect,
 }: Props) {
@@ -122,144 +126,129 @@ export const BusinessResultCard = memo(function BusinessResultCard({
       ? formatInrFromCents(model.matchedItemPriceCents)
       : null;
 
+  const { kind, description } = describeListing(model.description, model.categoryLabel);
+  const facts = [
+    kind,
+    model.suburb,
+    model.distanceM != null ? formatDistance(model.distanceM) : null,
+    !rupeePrice && model.priceLevel ? "₹".repeat(model.priceLevel) : null,
+  ].filter(Boolean);
+
   return (
     <article
       className={cn(
-        "ap-surface group hover:ring-sea/25 relative grid grid-cols-[6.75rem_minmax(0,1fr)] overflow-hidden rounded-[1.35rem] transition duration-300 hover:ring-1 sm:grid-cols-[140px_1fr] sm:rounded-2xl [@media(hover:hover)]:hover:-translate-y-0.5",
-        selected && "ring-sea/40 ring-1",
+        "border-border hover:bg-secondary/60 relative flex items-center gap-4 border-b py-5 transition-colors sm:gap-5",
+        selected && "bg-secondary",
         className,
       )}
       onMouseEnter={onSelect}
       onFocusCapture={onSelect}
     >
-      <div className="ap-media-gradient relative min-h-full overflow-hidden">
-        {imageSrc ? (
+      {number != null ? (
+        <span
+          className="text-sea w-6 shrink-0 self-start pt-0.5 text-right text-sm font-semibold tabular-nums"
+          aria-hidden
+        >
+          {number}
+        </span>
+      ) : null}
+      {imageSrc ? (
+        <div className="bg-secondary relative size-20 shrink-0 self-start overflow-hidden rounded-lg sm:size-28">
           <BusinessImage
             src={imageSrc}
             alt=""
             fill
-            sizes="(max-width: 639px) 100vw, 140px"
+            sizes="112px"
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             className="absolute inset-0 size-full object-cover"
           />
-        ) : (
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2"
-            aria-hidden
-          >
-            <span className="font-display text-primary text-5xl leading-none">
-              {model.name.trim().charAt(0).toUpperCase()}
+        </div>
+      ) : null}
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h2 className="font-display text-ink text-xl leading-snug">
+            <Link
+              href={`/b/${model.slug}`}
+              className="focus-visible:after:ring-ring outline-none after:absolute after:inset-0 after:rounded-md hover:underline hover:underline-offset-4 focus-visible:after:ring-2"
+            >
+              {model.name}
+            </Link>
+          </h2>
+          <VerifiedBadge verified={Boolean(model.isVerified)} />
+          <ClaimedBadge
+            claimed={Boolean(model.isClaimed)}
+            verified={Boolean(model.isVerified)}
+          />
+          {model.openNow === true ? (
+            <Badge className="ap-status-success">Open</Badge>
+          ) : model.openNow === false ? (
+            <Badge variant="outline">Closed</Badge>
+          ) : null}
+        </div>
+        <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 text-[0.9375rem]">
+          {model.reviewCount > 0 ? (
+            <span className="text-foreground inline-flex items-center gap-1 font-medium">
+              <Star className="fill-star text-star size-3.5" aria-hidden />
+              {model.avgRating.toFixed(1)}
+              <span className="text-muted-foreground font-normal">
+                ({model.reviewCount})
+              </span>
             </span>
-            <CategoryIcon
-              slug={model.categorySlugs?.[0] ?? ""}
-              className="text-primary/70 size-4"
-            />
-          </div>
-        )}
+          ) : null}
+          <span>{facts.join(" · ")}</span>
+        </p>
+        {model.matchedItem ? (
+          <p className="mt-1.5 text-[0.9375rem]">
+            <span className="font-medium">{model.matchedItem}</span>
+            {rupeePrice ? <span className="tabular-nums"> for {rupeePrice}</span> : null}
+          </p>
+        ) : null}
+        {description ? (
+          <p className="text-muted-foreground mt-1.5 line-clamp-2 max-w-prose text-[0.9375rem]">
+            {description}
+          </p>
+        ) : null}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-2 p-3 sm:gap-3 sm:p-5">
-        <div className="min-w-0 space-y-1 sm:space-y-1.5">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <h2 className="font-display text-ink text-lg tracking-tight sm:text-xl">
-              <Link
-                href={`/b/${model.slug}`}
-                className="hover:text-sea focus-visible:ring-ring rounded-sm outline-none focus-visible:ring-2"
-              >
-                {model.name}
-              </Link>
-            </h2>
-            <VerifiedBadge verified={Boolean(model.isVerified)} />
-            <ClaimedBadge
-              claimed={Boolean(model.isClaimed)}
-              verified={Boolean(model.isVerified)}
-            />
-            {model.openNow === true ? (
-              <Badge className="bg-sea/15 text-sea hover:bg-sea/15">Open</Badge>
-            ) : model.openNow === false ? (
-              <Badge variant="outline">Closed</Badge>
-            ) : null}
-          </div>
-
-          {model.matchedItem ? (
-            <p className="text-sea text-sm">
-              Matches <span className="font-medium">{model.matchedItem}</span>
-            </p>
-          ) : null}
-
-          {model.description ? (
-            <p className="text-muted-foreground line-clamp-1 text-sm sm:line-clamp-2">
-              {model.description}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          {rupeePrice ? (
-            <span className="text-foreground font-semibold">{rupeePrice}</span>
-          ) : model.priceLevel ? (
-            <span aria-label={`Price level ${model.priceLevel}`}>
-              {"₹".repeat(model.priceLevel)}
-            </span>
-          ) : null}
-          {model.reviewCount > 0 ? (
-            <span className="text-foreground inline-flex items-center gap-1">
-              <Star className="fill-accent text-accent size-3.5" aria-hidden />
-              <span>{model.avgRating.toFixed(1)}</span>
-              <span className="text-muted-foreground">({model.reviewCount})</span>
-            </span>
-          ) : (
-            <span>No reviews yet</span>
-          )}
-          {model.suburb ? (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3.5" aria-hidden />
-              {model.suburb}
-            </span>
-          ) : model.categoryLabel ? (
-            <span>{model.categoryLabel}</span>
-          ) : null}
-          {model.distanceM != null ? (
-            <span>{formatDistance(model.distanceM)}</span>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-          {wa ? (
-            <Button asChild size="sm" className="min-h-10 sm:min-h-11">
-              <a href={wa} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="size-4" aria-hidden />
-                WhatsApp
-              </a>
-            </Button>
-          ) : null}
-          {callHref ? (
-            <Button
-              asChild
-              size="sm"
-              variant={wa ? "outline" : "default"}
-              className="min-h-10 sm:min-h-11"
+      <div className="relative z-10 flex shrink-0 gap-2">
+        {wa ? (
+          <Button
+            asChild
+            size="icon-lg"
+            variant="outline"
+            className="hidden min-[420px]:inline-flex"
+          >
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="WhatsApp"
+              aria-label={`WhatsApp ${model.name}`}
             >
-              <a href={callHref}>
-                <Phone className="size-4" aria-hidden />
-                Call
-              </a>
-            </Button>
-          ) : null}
-          <Button asChild size="sm" variant="outline" className="min-h-10 sm:min-h-11">
-            <a href={directionsHref(model)} target="_blank" rel="noopener noreferrer">
-              <Navigation className="size-4" aria-hidden />
-              Directions
+              <MessageCircle className="size-4" aria-hidden />
             </a>
           </Button>
-          <Button asChild size="sm" variant="outline" className="min-h-10 sm:min-h-11">
-            <Link href={`/b/${model.slug}`}>
-              <Eye className="size-4" aria-hidden />
-              View
-            </Link>
+        ) : null}
+        {callHref ? (
+          <Button asChild size="icon-lg" variant="outline">
+            <a href={callHref} title="Call" aria-label={`Call ${model.name}`}>
+              <Phone className="size-4" aria-hidden />
+            </a>
           </Button>
-        </div>
+        ) : null}
+        <Button asChild size="icon-lg" variant="outline">
+          <a
+            href={directionsHref(model)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Directions"
+            aria-label={`Directions to ${model.name}`}
+          >
+            <Navigation className="size-4" aria-hidden />
+          </a>
+        </Button>
       </div>
     </article>
   );

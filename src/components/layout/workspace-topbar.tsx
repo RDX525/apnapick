@@ -23,7 +23,7 @@ export function WorkspaceTopbar() {
   }
 
   return (
-    <header className="border-border/70 bg-background/92 sticky top-0 z-50 border-b [padding-top:env(safe-area-inset-top)] backdrop-blur-xl">
+    <header className="border-border/70 bg-background sticky top-0 z-50 border-b [padding-top:env(safe-area-inset-top)]">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Link href="/" className="font-display text-ink text-xl">
           Apna<span className="ap-brand-pick">Pick</span>

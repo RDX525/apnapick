@@ -313,7 +313,7 @@ export async function resolveSeoHub(
         : noIndexReasonForDensity(pageType, businessCount, itemCount),
     businessCount,
     itemCount,
-    businesses: businesses.slice(0, 40),
+    businesses: businesses.slice(0, 100),
     catalogItems: catalogItems.slice(0, 24),
     breadcrumbs,
     relatedLinks: relatedFromCategory(category, areaSlug, facet),

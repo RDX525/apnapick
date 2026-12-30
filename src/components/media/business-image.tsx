@@ -1,32 +1,21 @@
 "use client";
 
-import Image, { type ImageLoaderProps, type ImageProps } from "next/image";
+import Image, { type ImageProps } from "next/image";
 import { isUsableImageSrc } from "@/lib/media/photo-url";
 
-function isSupabaseStorageSrc(src: string) {
-  try {
-    const pathname = new URL(src).pathname;
-    return (
-      pathname.includes("/storage/v1/object/public/") ||
-      pathname.includes("/storage/v1/render/image/public/")
-    );
-  } catch {
-    return false;
-  }
+/**
+ * Supabase only resizes images on paid plans and answers 403 otherwise, so ask
+ * for the original file and let Next.js do the resizing.
+ */
+function originalStorageSrc(src: string) {
+  return src
+    .replace("/storage/v1/render/image/public/", "/storage/v1/object/public/")
+    .replace(/(\/storage\/v1\/object\/public\/[^?]*)\?.*$/, "$1");
 }
 
-function businessImageLoader({ src, width, quality }: ImageLoaderProps) {
-  const url = new URL(src);
-  if (url.pathname.includes("/storage/v1/object/public/")) {
-    url.pathname = url.pathname.replace(
-      "/storage/v1/object/public/",
-      "/storage/v1/render/image/public/",
-    );
-  }
-  url.searchParams.set("width", String(width));
-  url.searchParams.set("quality", String(quality ?? 75));
-  url.searchParams.set("resize", "cover");
-  return url.toString();
+/** Next.js refuses to optimise images served from this machine. */
+function isLocalSrc(src: string) {
+  return /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::|\/)/.test(src);
 }
 
 type BusinessImageProps = Omit<ImageProps, "loader">;
@@ -43,12 +32,11 @@ export function BusinessImage({
   if (typeof src === "string" && !isUsableImageSrc(src)) return null;
 
   const eager = Boolean(preload || priority || loading === "eager");
-  const supabaseSrc = typeof src === "string" && isSupabaseStorageSrc(src);
   return (
     <Image
       {...props}
-      src={src}
-      loader={supabaseSrc ? businessImageLoader : undefined}
+      src={typeof src === "string" ? originalStorageSrc(src) : src}
+      unoptimized={typeof src === "string" && isLocalSrc(src)}
       alt={alt}
       loading={eager ? "eager" : (loading ?? "lazy")}
       fetchPriority={eager ? "high" : fetchPriority}

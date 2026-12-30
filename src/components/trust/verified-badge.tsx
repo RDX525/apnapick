@@ -16,7 +16,7 @@ export function VerifiedBadge({
   return (
     <span
       className={cn(
-        "bg-sea/12 text-sea inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+        "bg-sea/12 text-sea inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-medium",
         className,
       )}
     >
@@ -39,7 +39,7 @@ export function ClaimedBadge({
   return (
     <span
       className={cn(
-        "border-border/80 text-muted-foreground inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+        "border-border/80 text-muted-foreground inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-medium",
         className,
       )}
     >

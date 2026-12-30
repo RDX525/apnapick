@@ -109,7 +109,8 @@ export const ADMIN_PAGE_COPY: Record<string, { title: string; description: strin
   },
   "/admin/users": {
     title: "Users",
-    description: "View accounts, suspend abuse, and restore access. All actions are audited.",
+    description:
+      "View accounts, suspend abuse, and restore access. All actions are audited.",
   },
   "/admin/categories": {
     title: "Categories",
@@ -117,23 +118,28 @@ export const ADMIN_PAGE_COPY: Record<string, { title: string; description: strin
   },
   "/admin/products": {
     title: "Products",
-    description: "Content moderation — hide or flag items. Actions are audited server-side.",
+    description:
+      "Content moderation — hide or flag items. Actions are audited server-side.",
   },
   "/admin/services": {
     title: "Services",
-    description: "Content moderation — hide or flag items. Actions are audited server-side.",
+    description:
+      "Content moderation — hide or flag items. Actions are audited server-side.",
   },
   "/admin/photos": {
     title: "Photos",
-    description: "Content moderation — hide or flag items. Actions are audited server-side.",
+    description:
+      "Content moderation — hide or flag items. Actions are audited server-side.",
   },
   "/admin/descriptions": {
     title: "Descriptions",
-    description: "Content moderation — hide or flag items. Actions are audited server-side.",
+    description:
+      "Content moderation — hide or flag items. Actions are audited server-side.",
   },
   "/admin/reviews": {
     title: "Reviews",
-    description: "Content moderation — hide or flag items. Actions are audited server-side.",
+    description:
+      "Content moderation — hide or flag items. Actions are audited server-side.",
   },
   "/admin/reports": {
     title: "Reports",
@@ -188,10 +194,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative flex-1">
-      <div
-        className="ap-section-glow pointer-events-none absolute inset-x-0 top-0 h-56"
-        aria-hidden
-      />
       <main className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr]">
         <div className="ap-glass overflow-hidden rounded-2xl lg:hidden">
           <div className="flex min-h-16 items-center gap-3 px-4">
@@ -263,11 +265,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
 
         <aside className="hidden h-fit lg:sticky lg:top-[var(--ap-header-offset)] lg:block">
-          <div className="ap-glass overflow-hidden rounded-2xl">
+          <div className="border-border overflow-hidden rounded-xl border">
             <div className="ap-brand-panel border-brand-on/10 border-b px-4 py-5">
-              <p className="text-brand-on/65 text-xs tracking-[0.2em] uppercase">
-                Operations
-              </p>
+              <p className="text-brand-on/65 text-xs uppercase">Operations</p>
               <p className="font-display mt-1 text-xl">Admin</p>
               <p className="text-brand-on/75 mt-2 text-xs">
                 {

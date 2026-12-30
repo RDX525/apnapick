@@ -8,46 +8,38 @@ import { hubStructuredData, jsonLdScript } from "@/lib/seo/json-ld";
 
 export function SeoHubView({ hub }: { hub: SeoHubPage }) {
   const structured = hubStructuredData(hub);
+  const relatedLinks = hub.relatedLinks.filter((link) => link.path !== hub.path);
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(structured)}
       />
 
-      <section className="ap-media-gradient border-border relative overflow-hidden rounded-[2rem] border px-5 py-8 sm:px-9 sm:py-10">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <BackLink href={hub.breadcrumbs.at(-2)?.path ?? "/"} />
-          <Breadcrumbs items={hub.breadcrumbs} />
-        </div>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-end">
-          <div>
-            <p className="ap-kicker">Local discovery guide</p>
-            <h1 className="font-display text-ink mt-4 max-w-3xl text-4xl leading-tight tracking-tight sm:text-5xl">
-              {hub.h1}
-            </h1>
-            <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed">
-              {hub.intro}
-            </p>
-          </div>
-
-          {hub.relatedLinks.length > 0 ? (
-            <div className="flex flex-wrap gap-2 lg:justify-end">
-              {hub.relatedLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  className="bg-card/75 text-secondary-foreground ring-border hover:bg-card hover:text-foreground inline-flex min-h-11 items-center rounded-full px-4 text-sm ring-1 backdrop-blur transition"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </section>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <BackLink href={hub.breadcrumbs.at(-2)?.path ?? "/"} />
+        <Breadcrumbs items={hub.breadcrumbs} />
+      </div>
+      <h1 className="font-display text-ink mt-6 max-w-4xl text-4xl leading-[1.05] text-balance sm:text-6xl">
+        {hub.h1}
+      </h1>
+      <p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed">
+        {hub.intro}
+      </p>
+      {relatedLinks.length > 0 ? (
+        <nav className="mt-4 flex flex-wrap gap-x-6" aria-label="Related pages">
+          {relatedLinks.map((link) => (
+            <Link
+              key={link.path}
+              href={link.path}
+              className="text-sea inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       {hub.catalogItems.length > 0 ? (
         <section className="mt-10" aria-labelledby="hub-items">
@@ -73,10 +65,16 @@ export function SeoHubView({ hub }: { hub: SeoHubPage }) {
       ) : null}
 
       <section className="mt-10" aria-labelledby="hub-listings">
-        <h2 id="hub-listings" className="font-display text-ink text-2xl">
+        <h2 id="hub-listings" className="sr-only">
           Local businesses
         </h2>
-        <div className="mt-6 space-y-4">
+        <div
+          className={
+            hub.businesses.length > 0
+              ? "border-border grid border-t lg:grid-cols-2 lg:gap-x-16"
+              : undefined
+          }
+        >
           {hub.businesses.length === 0 ? (
             <EmptyState
               title="No matching listings here yet"

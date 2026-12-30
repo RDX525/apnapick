@@ -10,10 +10,7 @@ import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { safeAuthNextPath } from "@/lib/security/safe-redirect";
 import { friendlyAuthError } from "@/features/auth/auth-errors";
 import { establishEmailPasswordSession } from "@/features/auth/email-password-auth";
-import {
-  navigateAfterAuth,
-  resolveOwnerHome,
-} from "@/features/auth/auth-redirect";
+import { navigateAfterAuth, resolveOwnerHome } from "@/features/auth/auth-redirect";
 
 export function LoginForm({ configured }: { configured: boolean }) {
   const params = useSearchParams();
@@ -50,32 +47,29 @@ export function LoginForm({ configured }: { configured: boolean }) {
         password,
         mode: "login",
       });
-        if (outcome.status === "authenticated") {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser();
-          const [{ data: roleRows }, { data: memberships }] = user
-            ? await Promise.all([
-                supabase.from("user_roles").select("role").eq("user_id", user.id),
-                supabase
-                  .from("business_members")
-                  .select("business_id")
-                  .eq("user_id", user.id)
-                  .limit(1),
-              ])
-            : [
-                { data: null },
-                { data: null },
-              ];
-          const destination = resolveOwnerHome({
-            requestedNext,
-            roles: (roleRows ?? []).map((row) => String(row.role)),
-            hasListing: (memberships?.length ?? 0) > 0,
-          });
-          navigating = true;
-          navigateAfterAuth(destination);
-          return;
-        }
+      if (outcome.status === "authenticated") {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        const [{ data: roleRows }, { data: memberships }] = user
+          ? await Promise.all([
+              supabase.from("user_roles").select("role").eq("user_id", user.id),
+              supabase
+                .from("business_members")
+                .select("business_id")
+                .eq("user_id", user.id)
+                .limit(1),
+            ])
+          : [{ data: null }, { data: null }];
+        const destination = resolveOwnerHome({
+          requestedNext,
+          roles: (roleRows ?? []).map((row) => String(row.role)),
+          hasListing: (memberships?.length ?? 0) > 0,
+        });
+        navigating = true;
+        navigateAfterAuth(destination);
+        return;
+      }
       if (outcome.status === "needs_confirmation") {
         setError(
           "Confirm your email before signing in. Check your inbox (and spam) for the link.",
@@ -92,10 +86,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="ap-glass-premium mt-8 space-y-5 rounded-[1.75rem] p-6 sm:p-7"
-    >
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       {process.env.NODE_ENV === "development" && !configured ? (
         <p className="ap-inset text-muted-foreground rounded-xl px-3 py-2.5 text-xs leading-relaxed">
           Supabase Auth is not configured. Continue opens the business area for local
@@ -172,7 +163,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
           </button>
         </div>
       </div>
-      <Button type="submit" size="lg" className="ap-cta-glow w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Signing in…" : "Sign in securely"}
       </Button>
       <p className="text-muted-foreground flex items-center justify-center gap-2 text-xs">

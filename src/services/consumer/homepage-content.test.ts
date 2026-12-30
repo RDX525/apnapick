@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { galleryCount, keepLive } from "@/services/consumer/homepage-content";
+import { groupByNeighbourhood, keepLive } from "@/services/consumer/homepage-content";
 
 describe("keepLive", () => {
   it("drops searches without listings and keeps the order", async () => {
@@ -16,8 +16,33 @@ describe("keepLive", () => {
   });
 });
 
-describe("galleryCount", () => {
-  it("only allows layouts that fill the grid", () => {
-    expect([2, 3, 5, 6, 7, 9].map(galleryCount)).toEqual([0, 3, 3, 6, 7, 7]);
+describe("groupByNeighbourhood", () => {
+  const place = (name: string, suburb: string | null, slug = name) => ({
+    name,
+    slug,
+    suburb,
+    description: null,
+    categoryLabel: "Cafés",
+  });
+
+  it("puts the busiest neighbourhood first and counts every place", () => {
+    const groups = groupByNeighbourhood([
+      place("A", "Baner"),
+      place("B", "Kothrud"),
+      place("C", "Kothrud"),
+      place("D", null),
+    ]);
+    expect(groups.map(({ name, total }) => [name, total])).toEqual([
+      ["Kothrud", 2],
+      ["Baner", 1],
+    ]);
+  });
+
+  it("lists a chain once but still counts each branch", () => {
+    const [group] = groupByNeighbourhood([
+      place("Domino's", "Baner", "dominos-1"),
+      place("Domino's", "Baner", "dominos-2"),
+    ]);
+    expect(group).toMatchObject({ total: 2, places: [{ slug: "dominos-1" }] });
   });
 });

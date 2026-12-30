@@ -32,24 +32,24 @@ export function Pagination({
         {hasPrev ? (
           <Link
             href={hrefForPage(page - 1)}
-            className="border-border hover:bg-muted inline-flex h-11 items-center rounded-full border px-4 text-sm"
+            className="border-border hover:bg-muted inline-flex h-11 items-center rounded-lg border px-4 text-sm"
           >
             Previous
           </Link>
         ) : (
-          <span className="border-border text-muted-foreground inline-flex h-11 items-center rounded-full border px-4 text-sm opacity-50">
+          <span className="border-border text-muted-foreground inline-flex h-11 items-center rounded-lg border px-4 text-sm opacity-50">
             Previous
           </span>
         )}
         {hasNext ? (
           <Link
             href={hrefForPage(page + 1)}
-            className="border-border hover:bg-muted inline-flex h-11 items-center rounded-full border px-4 text-sm"
+            className="border-border hover:bg-muted inline-flex h-11 items-center rounded-lg border px-4 text-sm"
           >
             Next
           </Link>
         ) : (
-          <span className="border-border text-muted-foreground inline-flex h-11 items-center rounded-full border px-4 text-sm opacity-50">
+          <span className="border-border text-muted-foreground inline-flex h-11 items-center rounded-lg border px-4 text-sm opacity-50">
             Next
           </span>
         )}

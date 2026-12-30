@@ -1,18 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin, MapPinned } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SearchBox } from "@/components/search/search-box";
 import { SearchQueryLink } from "@/components/search/search-query-link";
 import { ScrollLink } from "@/components/navigation/scroll-link";
 import { Button } from "@/components/ui/button";
 import { CoverPhoto } from "@/components/media/cover-photo";
-import { CategoryIcon } from "@/components/media/discovery-icon";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getHomepageContent } from "@/services/consumer/homepage-service";
-import { Reveal } from "@/features/consumer/reveal";
-import { HeroStage } from "@/features/home/hero-stage";
-import { PopularItemsGallery } from "@/features/home/popular-items-gallery";
-import { TrendingSearchMarquee } from "@/features/home/trending-search-marquee";
-import { categoryCover, MEDIA } from "@/config/visual-media";
+import { categoryCover, itemCover, MEDIA } from "@/config/visual-media";
+import type { HomepageContent } from "@/domain/consumer/types";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -23,303 +20,223 @@ export const metadata = buildPageMetadata({
   path: "/",
 });
 
+type Tile = { name: string; href: string; image: string; total: number | null };
+
+/** Categories first, then named dishes and jobs that aren't already covered. */
+function photoTiles(content: HomepageContent): Tile[] {
+  const categories = content.categories.map((category) => ({
+    name: category.name,
+    href: `/${category.slug}/pune`,
+    image: categoryCover(category.slug, category.name),
+    total: category.total,
+  }));
+  const taken = new Set(categories.map((tile) => tile.href));
+  const items = content.popularItems
+    .filter((item) => !taken.has(item.href))
+    .map((item) => ({
+      name: item.name,
+      href: item.href,
+      image: itemCover(item.name),
+      total: item.total,
+    }));
+  return [...categories.slice(0, 3), ...items, ...categories.slice(3)].slice(0, 5);
+}
+
+function placeCount(total: number) {
+  return total === 1 ? "1 place" : `${total} places`;
+}
+
 export default async function HomePage() {
   const content = await getHomepageContent();
-  const [featuredSearch] = content.searches;
+  const tiles = photoTiles(content);
+  const examples = content.searches.slice(0, 4);
 
   return (
     <main className="flex-1">
-      <section className="relative min-w-0 overflow-x-clip">
-        <div className="relative mx-auto grid max-w-7xl min-w-0 items-center gap-6 px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-x-20 lg:gap-y-0 lg:pt-24 lg:pb-24">
-          <Reveal className="min-w-0">
-            <p className="ap-kicker">Pune · Nearby, under budget</p>
-            <h1 className="font-display text-ink mt-3 max-w-2xl text-[2.15rem] leading-[1.06] tracking-[-0.045em] text-balance sm:mt-5 sm:text-6xl lg:text-7xl">
-              What are you <em className="ap-text-shimmer not-italic">looking for</em>?
-            </h1>
-            <p className="text-muted-foreground mt-3 max-w-xl text-[0.98rem] leading-relaxed sm:mt-6 sm:text-xl">
-              Tell us the dish, the service, and your budget.
-              <span className="hidden sm:inline">
-                {" "}
-                We find places nearby, then you call, message, or go.
-              </span>
-            </p>
-            <div className="mt-6 sm:mt-9">
-              <SearchBox />
-            </div>
-            <ul className="mt-4 hidden flex-wrap gap-2 lg:flex">
-              {content.searches.slice(0, 4).map(({ query: q }) => (
-                <li key={q}>
-                  <SearchQueryLink
-                    query={q}
-                    className="border-border bg-card hover:border-sea/40 hover:text-sea inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm"
-                  >
-                    {q}
-                  </SearchQueryLink>
-                </li>
+      <section className="ap-brand-panel" aria-labelledby="home-heading">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-32 sm:px-6 sm:pt-20 sm:pb-44 lg:pt-24">
+          <h1
+            id="home-heading"
+            className="font-display max-w-[14ch] text-[2.75rem] leading-[1.02] text-balance sm:text-7xl lg:text-[5.5rem]"
+          >
+            What are you looking for?
+          </h1>
+          <p className="text-brand-on/80 mt-5 max-w-lg text-lg leading-relaxed sm:text-xl">
+            Name the dish, the service, or the budget. We’ll show you who has it in Pune.
+          </p>
+          <SearchBox className="mt-8 max-w-4xl sm:mt-10" />
+          {examples.length > 0 ? (
+            <p className="text-brand-on/80 mt-3 flex flex-wrap items-center gap-x-5">
+              <span>Try</span>
+              {examples.map(({ query }) => (
+                <SearchQueryLink
+                  key={query}
+                  query={query}
+                  className="text-brand-on decoration-brand-on/40 hover:decoration-brand-on inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  {query}
+                </SearchQueryLink>
               ))}
-            </ul>
-          </Reveal>
-
-          <div className="min-w-0 lg:row-span-2">
-            <HeroStage
-              featured={featuredSearch ?? null}
-              examples={content.searches.map(({ query }) => query)}
-            />
-          </div>
-
-          <div className="border-border mt-2 hidden max-w-xl grid-cols-3 gap-3 border-t pt-6 sm:gap-5 lg:mt-8 lg:grid">
-            <div className="min-w-0">
-              <p className="text-foreground text-[0.95rem] font-semibold sm:text-lg">
-                Say what you need
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs">Dish, job, or budget</p>
-            </div>
-            <div className="min-w-0">
-              <p className="text-foreground text-[0.95rem] font-semibold sm:text-lg">
-                Real rupees
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs">Set a budget in ₹</p>
-            </div>
-            <div className="min-w-0">
-              <p className="text-foreground text-[0.95rem] font-semibold sm:text-lg">
-                One tap
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs">WhatsApp, call, share</p>
-            </div>
-          </div>
+            </p>
+          ) : null}
         </div>
       </section>
-
-      {content.searches.length >= 4 ? (
-        <section
-          className="mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 py-10 sm:px-6 sm:py-14 lg:py-20"
-          aria-labelledby="trending"
-        >
-          <Reveal>
-            <div className="md:border-border md:bg-background relative isolate overflow-hidden md:rounded-[2.5rem] md:border md:px-8 md:py-10 md:shadow-[0_35px_90px_-48px_var(--surface-shadow)] lg:px-10 lg:py-12">
-              <div
-                className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(circle_at_88%_10%,var(--ambient-cyan),transparent_32%)] md:block"
-                aria-hidden
-              />
-              <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
-                <div>
-                  <p className="text-sea text-xs font-semibold tracking-[0.16em] uppercase">
-                    Ready to explore
-                  </p>
-                  <h2
-                    id="trending"
-                    className="font-display text-ink mt-2 text-[1.85rem] sm:mt-3 sm:text-4xl"
-                  >
-                    Places to start
-                  </h2>
-                </div>
-                <p className="text-muted-foreground max-w-xs text-sm leading-relaxed sm:text-right">
-                  Every one of these has places to show you today.
-                </p>
-              </div>
-              <TrendingSearchMarquee
-                queries={content.searches.slice(0, 8).map(({ query }) => query)}
-              />
-            </div>
-          </Reveal>
-        </section>
-      ) : null}
-
-      {content.popularItems.length > 0 ? (
-        <section
-          className="ap-defer-paint mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-24"
-          aria-labelledby="popular-items"
-        >
-          <Reveal>
-            <p className="ap-kicker">Editor’s picks</p>
-            <h2
-              id="popular-items"
-              className="font-display text-ink mt-2 text-[1.85rem] sm:mt-3 sm:text-4xl"
-            >
-              Worth exploring
-            </h2>
-            <p className="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed">
-              A few favourites to get you started.
-            </p>
-            <PopularItemsGallery items={content.popularItems} />
-          </Reveal>
-        </section>
-      ) : null}
 
       <section
-        className="border-border/60 bg-card/35 relative overflow-hidden border-y"
-        aria-labelledby="categories"
+        className="relative mx-auto -mt-20 max-w-7xl sm:-mt-28 sm:px-6"
+        aria-label="Popular choices"
       >
-        <div
-          className="ap-section-glow pointer-events-none absolute inset-0"
-          aria-hidden
-        />
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-24">
-          <Reveal>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="ap-kicker">Browse</p>
-                <h2
-                  id="categories"
-                  className="font-display text-ink mt-2 text-[1.85rem] sm:mt-3 sm:text-4xl"
-                >
-                  Explore by category
-                </h2>
-              </div>
-              <p className="text-muted-foreground max-w-sm text-sm leading-relaxed sm:text-right">
-                Not sure what to type? Start with a category.
-              </p>
-            </div>
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-3">
-              {content.categories.map((category, index) => (
-                <Link
-                  key={category.slug}
-                  href={`/${category.slug}/pune`}
-                  className="group relative flex min-h-[12.25rem] flex-col overflow-hidden rounded-[1.45rem] p-4 shadow-[0_28px_65px_-38px_rgb(6_16_28/0.75)] ring-1 ring-black/5 sm:min-h-[19rem] sm:rounded-[1.75rem] sm:p-6 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-[0_32px_70px_-34px_rgb(6_16_28/0.8)]"
-                >
+        <ul className="ap-snap-row px-4 sm:px-0 md:grid-cols-6">
+          {tiles.map((tile, index) => (
+            <li
+              key={tile.href}
+              className={cn(
+                "w-[68vw] shrink-0 snap-start sm:w-[42vw] md:w-auto",
+                index < 2 ? "md:col-span-3" : "md:col-span-2",
+              )}
+            >
+              <ScrollLink href={tile.href} className="group block">
+                <span className="relative block h-64 overflow-hidden rounded-xl sm:h-80">
                   <CoverPhoto
-                    src={categoryCover(category.slug, category.name)}
+                    src={tile.image}
                     alt=""
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 767px) 70vw, (max-width: 1023px) 50vw, 34vw"
                     quality={80}
-                    loading="lazy"
-                    className="transition duration-700 ease-out group-hover:scale-[1.07]"
+                    priority={index === 0}
+                    className="transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(6_16_28/12%)_0%,rgb(6_16_28/18%)_35%,rgb(6_16_28/88%)_100%)]" />
-                  <div className="relative z-10 flex items-center justify-between">
-                    <span className="grid size-9 place-items-center rounded-2xl bg-white/14 text-white ring-1 ring-white/20 backdrop-blur-md sm:size-11">
-                      <CategoryIcon slug={category.slug} className="size-4 sm:size-5" />
+                </span>
+                <span className="mt-3 flex items-baseline justify-between gap-3">
+                  <span className="font-display text-ink text-xl underline-offset-4 group-hover:underline">
+                    {tile.name}
+                  </span>
+                  {tile.total ? (
+                    <span className="text-muted-foreground shrink-0 text-sm tabular-nums">
+                      {placeCount(tile.total)}
                     </span>
-                    <span className="font-display hidden text-sm text-white/65 sm:inline">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <div className="relative z-10 mt-auto">
-                    <p className="font-display text-[1.02rem] leading-[1.15] text-white sm:text-[1.7rem]">
-                      {category.name}
-                    </p>
-                    <div className="mt-2 hidden items-end gap-3 sm:flex">
-                      <p className="min-w-0 flex-1 text-sm leading-relaxed text-white/72">
-                        {category.description ??
-                          `Explore ${category.name.toLowerCase()} in Pune`}
-                      </p>
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-slate-900 transition duration-300 group-hover:scale-105 group-hover:rotate-6">
-                        <ArrowUpRight className="size-4" aria-hidden />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </Reveal>
-        </div>
+                  ) : null}
+                </span>
+              </ScrollLink>
+            </li>
+          ))}
+        </ul>
       </section>
+
+      {content.neighbourhoods.length > 0 ? (
+        <section
+          className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24"
+          aria-labelledby="neighbourhoods"
+        >
+          <h2 id="neighbourhoods" className="font-display text-ink text-3xl sm:text-5xl">
+            Places by neighbourhood
+          </h2>
+          <div className="mt-8 grid gap-x-10 gap-y-12 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+            {content.neighbourhoods.map((area) => {
+              const search = content.searches.find(({ query }) =>
+                query.toLowerCase().endsWith(` in ${area.name.toLowerCase()}`),
+              );
+              const page = content.areas.find(
+                ({ name }) => name.toLowerCase() === area.name.toLowerCase(),
+              );
+              return (
+                <div key={area.name}>
+                  <h3 className="border-foreground flex items-baseline justify-between gap-3 border-b-2 pb-3">
+                    <span className="font-display text-ink text-xl">{area.name}</span>
+                    <span className="text-muted-foreground text-sm tabular-nums">
+                      {area.total}
+                    </span>
+                  </h3>
+                  <ul>
+                    {area.places.map((place) => (
+                      <li key={place.slug} className="border-border border-b">
+                        <Link
+                          href={`/b/${place.slug}`}
+                          className="group flex min-h-12 items-center justify-between gap-3 py-2"
+                        >
+                          <span className="min-w-0 truncate font-medium underline-offset-4 group-hover:underline">
+                            {place.name}
+                          </span>
+                          {place.kind ? (
+                            <span className="text-muted-foreground max-w-[45%] shrink-0 truncate text-sm">
+                              {place.kind}
+                            </span>
+                          ) : null}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {page || search ? (
+                    <Link
+                      href={
+                        page
+                          ? `/areas/${page.slug}`
+                          : `/search?q=${encodeURIComponent(search!.query)}`
+                      }
+                      className="text-sea mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+                    >
+                      {page ? `See all in ${area.name}` : search!.query}
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {content.services.length > 1 ? (
         <section
-          className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-20"
+          className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-24"
           aria-labelledby="common-services"
         >
-          <Reveal>
-            <p className="ap-kicker">Home & local</p>
-            <h2
-              id="common-services"
-              className="font-display text-ink mt-2 text-[1.85rem] sm:mt-3 sm:text-4xl"
-            >
-              Common services
-            </h2>
-            <p className="text-muted-foreground mt-2 max-w-xl text-sm">
-              Everyday help around the house.
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 lg:grid-cols-4">
-              {content.services.map((service) => (
-                <ScrollLink
-                  key={service.slug}
-                  href={service.href}
-                  className="ap-surface-interactive group flex min-h-[8.25rem] flex-col rounded-[1.35rem] p-4 sm:min-h-[7.5rem] sm:rounded-2xl sm:p-5"
-                >
-                  <span className="bg-sea/10 text-sea grid size-10 place-items-center rounded-2xl">
-                    <CategoryIcon slug={service.slug} className="size-5" />
+          <h2 id="common-services" className="font-display text-ink text-3xl sm:text-5xl">
+            Help around the house
+          </h2>
+          <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
+            {content.services.map((service) => (
+              <li key={service.slug} className="border-border border-b">
+                <ScrollLink href={service.href} className="group block py-4">
+                  <span className="font-medium underline-offset-4 group-hover:underline">
+                    {service.name}
                   </span>
-                  <span className="mt-4 font-medium">{service.name}</span>
-                  <span className="text-muted-foreground mt-1 text-xs">
+                  <span className="text-muted-foreground mt-0.5 block text-sm">
                     {service.blurb}
                   </span>
-                  <span className="text-sea mt-auto hidden items-center gap-1 text-xs font-medium sm:inline-flex">
-                    Search nearby <ArrowRight className="size-3.5" aria-hidden />
-                  </span>
                 </ScrollLink>
-              ))}
-            </div>
-          </Reveal>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
-      <section className="ap-defer-paint" aria-labelledby="areas">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:py-20">
-          <Reveal>
-            <div className="ap-brand-panel relative min-h-[20rem] overflow-hidden rounded-[1.75rem] px-5 py-8 sm:min-h-[22rem] sm:rounded-[2rem] sm:px-10 sm:py-12">
-              <CoverPhoto
-                src={MEDIA.puneCity}
-                alt=""
-                sizes="(max-width: 1280px) 100vw, 80rem"
-                quality={75}
-                className="scale-105 object-[center_48%]"
-              />
-              <div className="ap-brand-scrim pointer-events-none absolute inset-0" />
-              <div className="relative z-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-                <div>
-                  <p className="text-brand-on/70 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
-                    <MapPinned className="size-3.5" aria-hidden />
-                    Around Pune
-                  </p>
-                  <h2
-                    id="areas"
-                    className="font-display text-brand-on mt-3 text-4xl sm:text-5xl"
-                  >
-                    Explore areas
-                  </h2>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {content.areas.map((area) => (
-                    <Link
-                      key={area.slug}
-                      href={`/areas/${area.slug}`}
-                      className="text-brand-on inline-flex min-h-11 items-center gap-1.5 rounded-full bg-black/55 px-4 py-2.5 text-sm font-medium ring-1 ring-white/35 backdrop-blur transition hover:bg-black/70"
-                    >
-                      <MapPin className="size-3.5 opacity-80" aria-hidden />
-                      {area.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:py-28"
-        aria-labelledby="biz-cta"
-      >
-        <Reveal>
-          <div className="ap-glass relative overflow-hidden rounded-[1.6rem] px-5 py-10 sm:rounded-[1.75rem] sm:px-12 sm:py-12">
-            <div className="ap-accent-radial pointer-events-none absolute inset-0" />
+      <section className="bg-secondary" aria-labelledby="biz-cta">
+        <div className="grid lg:grid-cols-2">
+          <div className="w-full px-4 py-14 sm:px-6 sm:py-20 lg:ml-auto lg:max-w-[40rem] lg:py-28 lg:pr-16">
             <h2
               id="biz-cta"
-              className="font-display text-ink relative text-3xl sm:text-4xl"
+              className="font-display text-ink max-w-[16ch] text-3xl text-balance sm:text-5xl"
             >
-              Own a local business?
+              Run a business in Pune?
             </h2>
-            <p className="text-muted-foreground relative mt-3 max-w-xl">
-              Add your menu, services, and hours, and be found by people nearby who are
-              already looking for what you do.
+            <p className="text-muted-foreground mt-5 max-w-md text-lg leading-relaxed">
+              Add your menu or services, your prices, and your hours. When someone nearby
+              searches for what you do, they’ll find you.
             </p>
-            <Button asChild className="ap-cta-glow relative mt-8 min-h-11 px-6" size="lg">
+            <Button asChild className="mt-8" size="lg">
               <Link href="/business/onboarding">List your business</Link>
             </Button>
           </div>
-        </Reveal>
+          <div className="relative min-h-72 lg:min-h-full">
+            <CoverPhoto
+              src={MEDIA.barberCut}
+              alt=""
+              sizes="(max-width: 1023px) 100vw, 50vw"
+              quality={80}
+              loading="lazy"
+            />
+          </div>
+        </div>
       </section>
     </main>
   );

@@ -44,7 +44,7 @@ export function SponsoredResultCard({
       </h2>
       <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="text-foreground inline-flex items-center gap-1">
-          <Star className="fill-accent text-accent size-3.5" aria-hidden />
+          <Star className="fill-star text-star size-3.5" aria-hidden />
           {result.avgRating > 0 ? result.avgRating.toFixed(1) : "New"}
           <span className="text-muted-foreground">({result.reviewCount})</span>
         </span>

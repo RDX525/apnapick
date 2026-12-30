@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { createEmptyWorkspace } from "@/services/dashboard/workspace";
 
 test("homepage shows ApnaPick brand and search", async ({ page }) => {
   await page.goto("/");
@@ -49,13 +50,16 @@ test("consumer pages do not overflow horizontally", async ({ page }) => {
 
 test("dashboard save failure is truthful and retryable", async ({ page, isMobile }) => {
   test.skip(isMobile, "Covered on operational desktop layouts");
+  const workspace = createEmptyWorkspace();
+  workspace.profile.businessId = "11111111-1111-4111-8111-111111111111";
+  workspace.profile.name = "Spice Route";
   let attempts = 0;
   await page.route("**/api/business/workspace", async (route) => {
     if (route.request().method() === "GET") {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ workspace: null, source: "anonymous" }),
+        body: JSON.stringify({ workspace, source: "supabase" }),
       });
       return;
     }
@@ -72,12 +76,10 @@ test("dashboard save failure is truthful and retryable", async ({ page, isMobile
 
   await page.goto("/business/dashboard/profile");
   const businessName = page.getByLabel("Business name");
-  if (!(await businessName.isVisible())) {
-    test.skip(true, "Requires an authenticated business fixture");
-    return;
-  }
+  await expect(businessName).toHaveValue("Spice Route");
   await businessName.fill("Spice Route Updated");
-  await expect(page.getByText(/temporary save failure/i)).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/temporary save failure/i).first()).toBeVisible();
   await page.getByRole("button", { name: /retry/i }).click();
   await expect(page.getByText(/all changes saved/i)).toBeVisible();
 });

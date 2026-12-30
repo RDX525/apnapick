@@ -53,8 +53,8 @@ export function AreaSelect({
         size="default"
         className={cn(
           variant === "chip"
-            ? "bg-secondary/70 ring-sea/10 h-11 w-auto min-w-[10.5rem] rounded-full border-0 px-3 shadow-none ring-1"
-            : "bg-secondary/75 w-full",
+            ? "h-11 w-auto min-w-[9.5rem] border-0 bg-transparent px-2 shadow-none"
+            : "w-full",
           className,
         )}
       >

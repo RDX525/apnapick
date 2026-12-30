@@ -124,10 +124,3 @@ export function categoryCover(slug?: string | null, label?: string | null): stri
 export function itemCover(name: string): string {
   return ITEM_IMAGES[name.toLowerCase()] ?? MEDIA.foodDining;
 }
-
-/** Cover for a free-text search: a named dish first, then its category. */
-export function searchCover(query: string): string {
-  const q = query.toLowerCase();
-  const item = Object.keys(ITEM_IMAGES).find((name) => q.includes(name));
-  return item ? ITEM_IMAGES[item]! : categoryCover(null, q);
-}

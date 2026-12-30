@@ -86,8 +86,26 @@ export type ConsumerBusinessProfile = ConsumerBusinessCard & {
 export type HomepageContent = {
   /** Searches confirmed to return listings, with how many. */
   searches: { query: string; total: number }[];
-  categories: { slug: string; name: string; description: string | null }[];
+  categories: {
+    slug: string;
+    name: string;
+    description: string | null;
+    /** Live listings, or null when it could not be counted. */
+    total: number | null;
+  }[];
   areas: { slug: string; name: string; type: string }[];
-  popularItems: { name: string; href: string; kind?: string; blurb?: string }[];
+  popularItems: {
+    name: string;
+    href: string;
+    kind?: string;
+    blurb?: string;
+    total: number;
+  }[];
+  /** Real places, grouped by the neighbourhood they are in. */
+  neighbourhoods: {
+    name: string;
+    total: number;
+    places: { slug: string; name: string; kind: string | null }[];
+  }[];
   services: { slug: string; name: string; blurb: string; href: string }[];
 };

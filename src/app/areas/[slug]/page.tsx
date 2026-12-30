@@ -16,6 +16,7 @@ import { titleCaseSlug } from "@/config/seo-taxonomy";
 import { seoPageMeetsDensity } from "@/config/seo-density";
 import { PUNE_AREAS } from "@/domain/catalog/lexicon";
 import { listBusinessesInArea } from "@/repositories/consumer/business-repository";
+import { resolveSeoHub } from "@/services/seo/hub-service";
 import type { SeoHubPage } from "@/domain/seo/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -50,7 +51,17 @@ export default async function AreaPage({ params }: Props) {
   const known = DEFAULT_AREAS.find((a) => a.slug === slug);
   const label = PUNE_AREAS[slug]?.label ?? known?.name ?? titleCaseSlug(slug);
 
-  const businesses = (await listBusinessesInArea(slug)).slice(0, 40);
+  const businesses = (await listBusinessesInArea(slug)).slice(0, 100);
+
+  // Only link to categories that have something to show here.
+  const hubs = await Promise.all(
+    DEFAULT_CATEGORIES.map((category) =>
+      resolveSeoHub({ categorySlug: category.slug, areaSlug: slug }),
+    ),
+  );
+  const categories = DEFAULT_CATEGORIES.filter(
+    (_, index) => (hubs[index]?.businessCount ?? 0) > 0,
+  );
 
   const indexable = seoPageMeetsDensity("area", businesses.length);
 
@@ -100,7 +111,7 @@ export default async function AreaPage({ params }: Props) {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(structured)}
@@ -111,19 +122,21 @@ export default async function AreaPage({ params }: Props) {
         <Breadcrumbs items={hubStub.breadcrumbs} />
       </div>
 
-      <h1 className="font-display text-ink mt-4 text-3xl sm:text-4xl">Explore {label}</h1>
-      <p className="text-muted-foreground mt-2 max-w-2xl">
+      <h1 className="font-display text-ink mt-6 text-4xl leading-[1.05] sm:text-6xl">
+        Explore {label}
+      </h1>
+      <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
         {indexable
           ? `Discover places around ${label} by category or search.`
           : `Explore nearby searches while more local businesses complete their profiles.`}
       </p>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        {DEFAULT_CATEGORIES.map((c) => (
+      <div className="mt-4 flex flex-wrap gap-x-6">
+        {categories.map((c) => (
           <Link
             key={c.slug}
             href={`/${c.slug}/${slug === "pune" ? "pune" : slug}`}
-            className="bg-card/70 text-secondary-foreground ring-sea/10 hover:bg-card rounded-full px-3 py-1.5 text-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-sm"
+            className="text-sea inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
           >
             {c.name}
           </Link>
@@ -134,7 +147,13 @@ export default async function AreaPage({ params }: Props) {
         <h2 id="area-listings" className="font-display text-ink text-2xl">
           Local businesses
         </h2>
-        <div className="mt-6 space-y-4">
+        <div
+          className={
+            businesses.length > 0
+              ? "border-border mt-6 grid border-t lg:grid-cols-2 lg:gap-x-16"
+              : "mt-6"
+          }
+        >
           {businesses.length === 0 ? (
             <EmptyState
               title={`No published listings in ${label} yet`}

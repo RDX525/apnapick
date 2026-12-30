@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Geist, Instrument_Serif } from "next/font/google";
+import { Anek_Latin, Geist } from "next/font/google";
 import { AdaptiveSiteChrome } from "@/components/layout/adaptive-site-chrome";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/toast";
@@ -12,10 +12,11 @@ const geist = Geist({
   display: "swap",
 });
 
-const instrument = Instrument_Serif({
+/** Ek Type's Anek; the width axis gives headings their wide, sign-like stance. */
+const anek = Anek_Latin({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: "400",
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -47,8 +48,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#070a13" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#161014" },
   ],
 };
 
@@ -56,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en-IN"
-      className={`${geist.variable} ${instrument.variable} min-h-dvh`}
+      className={`${geist.variable} ${anek.variable} min-h-dvh`}
       suppressHydrationWarning
     >
       <body className="relative flex min-h-dvh flex-col font-sans">

@@ -5,10 +5,7 @@ import { Crosshair, LocateFixed, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DiscoveryLocation, GeocodeResult } from "@/domain/geo/types";
-import {
-  CURRENT_LOCATION_LABEL,
-  locateDevicePosition,
-} from "@/lib/geo/device-location";
+import { CURRENT_LOCATION_LABEL, locateDevicePosition } from "@/lib/geo/device-location";
 import { openLocationAccess } from "@/lib/geo/location-access";
 import {
   clearSessionLocation,
@@ -232,7 +229,7 @@ export function LocationControl({ value, onChange, className }: Props) {
                 })
               }
               className={cn(
-                "min-h-11 rounded-full px-3 py-2 text-xs",
+                "min-h-11 rounded-lg px-3 py-2 text-xs",
                 value.areaSlug === slug
                   ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-secondary-foreground",

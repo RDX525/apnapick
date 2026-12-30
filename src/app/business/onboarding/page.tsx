@@ -11,8 +11,7 @@ import { userHasBusinessMembership } from "@/lib/auth/owner-listing";
 
 export const metadata = buildPageMetadata({
   title: "List your business",
-  description:
-    "Claim or create your ApnaPick profile in Kharadi, Wagholi, or Lohegaon",
+  description: "Claim or create your ApnaPick profile in Kharadi, Wagholi, or Lohegaon",
   path: "/business/onboarding",
   noIndex: true,
 });
@@ -40,13 +39,10 @@ export default async function OnboardingPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:py-14">
-      <div className="ap-glass relative overflow-hidden rounded-[1.75rem] px-6 py-10 sm:px-10">
-        <div className="ap-accent-radial pointer-events-none absolute inset-0" />
+      <div>
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sea text-xs font-semibold tracking-[0.14em] uppercase">
-              Step 2 of 3
-            </p>
+            <p className="text-sea text-xs font-semibold">Step 2 of 3</p>
             <h1 className="font-display text-ink mt-3 text-4xl sm:text-5xl">
               List your business
             </h1>

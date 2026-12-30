@@ -284,9 +284,7 @@ export function ReviewCard({
 
       {review.replyBody ? (
         <div className="border-sea/20 bg-sea/5 mt-4 rounded-xl border px-4 py-3">
-          <p className="text-sea text-xs font-medium tracking-wide uppercase">
-            Owner response
-          </p>
+          <p className="text-sea text-xs font-medium">Owner response</p>
           <p className="text-foreground mt-1 text-sm">{review.replyBody}</p>
         </div>
       ) : null}
