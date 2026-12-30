@@ -12,6 +12,7 @@ import {
   Settings,
   ShoppingBag,
   Star,
+  Store,
   Tag,
   UtensilsCrossed,
   Users,
@@ -44,26 +45,97 @@ type NavItem = {
   icon: typeof LayoutDashboard;
 };
 
-export const DASHBOARD_NAV: NavItem[] = [
-  { href: "/business/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/business/dashboard/profile", label: "Profile", icon: ShoppingBag },
-  { href: "/business/dashboard/photos", label: "Photos", icon: ImageIcon },
-  { href: "/business/dashboard/hours", label: "Hours", icon: Clock },
-  { href: "/business/dashboard/products", label: "Products", icon: Tag },
-  { href: "/business/dashboard/services", label: "Services", icon: Wrench },
-  { href: "/business/dashboard/menu", label: "Menu", icon: UtensilsCrossed },
-  { href: "/business/dashboard/offers", label: "Offers", icon: Tag },
-  { href: "/business/dashboard/reviews", label: "Reviews", icon: Star },
-  { href: "/business/dashboard/leads", label: "Leads", icon: Inbox },
-  { href: "/business/dashboard/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/business/dashboard/team", label: "Team", icon: Users },
+const DASHBOARD_NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
   {
-    href: "/business/dashboard/subscription",
-    label: "Subscription",
-    icon: CreditCard,
+    label: null,
+    items: [{ href: "/business/dashboard", label: "Dashboard", icon: LayoutDashboard }],
   },
-  { href: "/business/dashboard/settings", label: "Settings", icon: Settings },
+  {
+    label: "Listing",
+    items: [
+      { href: "/business/dashboard/profile", label: "Profile", icon: Store },
+      { href: "/business/dashboard/photos", label: "Photos", icon: ImageIcon },
+      { href: "/business/dashboard/hours", label: "Hours", icon: Clock },
+    ],
+  },
+  {
+    label: "What you offer",
+    items: [
+      { href: "/business/dashboard/products", label: "Products", icon: ShoppingBag },
+      { href: "/business/dashboard/services", label: "Services", icon: Wrench },
+      { href: "/business/dashboard/menu", label: "Menu", icon: UtensilsCrossed },
+      { href: "/business/dashboard/offers", label: "Offers", icon: Tag },
+    ],
+  },
+  {
+    label: "Customers",
+    items: [
+      { href: "/business/dashboard/reviews", label: "Reviews", icon: Star },
+      { href: "/business/dashboard/leads", label: "Leads", icon: Inbox },
+      { href: "/business/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { href: "/business/dashboard/team", label: "Team", icon: Users },
+      {
+        href: "/business/dashboard/subscription",
+        label: "Subscription",
+        icon: CreditCard,
+      },
+      { href: "/business/dashboard/settings", label: "Settings", icon: Settings },
+    ],
+  },
 ];
+
+export const DASHBOARD_NAV: NavItem[] = DASHBOARD_NAV_GROUPS.flatMap(
+  (group) => group.items,
+);
+
+/** Pages with nothing to save. The save bar appears only for unsaved edits. */
+const READ_ONLY_PAGES = new Set(["/business/dashboard", "/business/dashboard/analytics"]);
+
+function DashboardNavLinks({
+  activePath,
+  onNavigate,
+}: {
+  activePath: string;
+  onNavigate?: () => void;
+}) {
+  return DASHBOARD_NAV_GROUPS.map((group) => (
+    <div key={group.label ?? "overview"} className="pb-2">
+      {group.label ? (
+        <p className="text-muted-foreground px-3 pt-2 pb-1 text-xs font-medium">
+          {group.label}
+        </p>
+      ) : null}
+      <ul className="space-y-0.5">
+        {group.items.map(({ href, label, icon: Icon }) => {
+          const active = activePath === href;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm transition lg:min-h-10",
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                )}
+                onClick={onNavigate}
+              >
+                <Icon className="size-4 shrink-0 opacity-80" aria-hidden />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ));
+}
 
 export function DashboardShell({
   children,
@@ -89,12 +161,13 @@ export function DashboardShell({
   const router = useRouter();
   const [sectionBusy, setSectionBusy] = useState<"save" | "next" | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const activeItem = DASHBOARD_NAV.find((item) => item.href === activePath) ?? DASHBOARD_NAV[0]!;
+  const activeItem =
+    DASHBOARD_NAV.find((item) => item.href === activePath) ?? DASHBOARD_NAV[0]!;
   const ActiveIcon = activeItem.icon;
   const activeIndex = DASHBOARD_NAV.findIndex((item) => item.href === activePath);
-  const nextItem =
-    activeIndex >= 0 ? DASHBOARD_NAV[activeIndex + 1] : DASHBOARD_NAV[1];
+  const nextItem = activeIndex >= 0 ? DASHBOARD_NAV[activeIndex + 1] : DASHBOARD_NAV[1];
   const showSave = activePath !== "/business/dashboard/subscription";
+  const showBar = dirty || saveError != null || !READ_ONLY_PAGES.has(activePath);
   const hasListing = hasPersistedListing(workspace.profile.businessId);
 
   async function onSave() {
@@ -144,7 +217,7 @@ export function DashboardShell({
             </div>
             <div className="min-w-0">
               <p className="text-muted-foreground truncate text-xs">
-                {workspace.profile.name}
+                {workspace.profile.name || "Your business"}
               </p>
               <p className="text-foreground font-semibold">{activeItem.label}</p>
             </div>
@@ -161,7 +234,7 @@ export function DashboardShell({
               <DialogContent className="top-0 right-0 bottom-0 left-auto flex h-dvh w-[min(22rem,90vw)] max-w-none translate-x-0 translate-y-0 flex-col rounded-none p-0">
                 <DialogHeader className="border-border border-b p-5 pr-14">
                   <DialogTitle className="font-display truncate text-xl">
-                    {workspace.profile.name}
+                    {workspace.profile.name || "Your business"}
                   </DialogTitle>
                   <DialogDescription>Business dashboard navigation</DialogDescription>
                 </DialogHeader>
@@ -169,29 +242,10 @@ export function DashboardShell({
                   className="flex-1 overflow-y-auto p-4"
                   aria-label="Business dashboard mobile"
                 >
-                  <ul className="space-y-1">
-                    {DASHBOARD_NAV.map(({ href, label, icon: Icon }) => {
-                      const active = activePath === href;
-                      return (
-                        <li key={href}>
-                          <Link
-                            href={href}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm",
-                              active
-                                ? "bg-primary text-primary-foreground"
-                                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-                            )}
-                            onClick={() => setMobileNavOpen(false)}
-                          >
-                            <Icon className="size-4 shrink-0" aria-hidden />
-                            {label}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <DashboardNavLinks
+                    activePath={activePath}
+                    onNavigate={() => setMobileNavOpen(false)}
+                  />
                 </nav>
               </DialogContent>
             </Dialog>
@@ -205,7 +259,7 @@ export function DashboardShell({
                 Business
               </p>
               <p className="font-display mt-1 truncate text-xl">
-                {workspace.profile.name}
+                {workspace.profile.name || "Your business"}
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <StatusBadge
@@ -223,35 +277,17 @@ export function DashboardShell({
               />
             </div>
             <nav
-              className="max-h-[70vh] space-y-0.5 overflow-y-auto p-2"
+              className="max-h-[70vh] overflow-y-auto p-2"
               aria-label="Business dashboard"
             >
-              {DASHBOARD_NAV.map(({ href, label, icon: Icon }) => {
-                const active = activePath === href;
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm transition",
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0 opacity-80" aria-hidden />
-                    {label}
-                  </Link>
-                );
-              })}
+              <DashboardNavLinks activePath={activePath} />
             </nav>
             <div className="border-border/60 border-t p-3">
               <Link
                 href="/business/onboarding"
                 className="text-sea hover:bg-secondary block rounded-xl px-3 py-2 text-sm"
               >
-                Continue onboarding →
+                Continue setup
               </Link>
               {workspace.profile.slug ? (
                 <Link
@@ -322,51 +358,53 @@ export function DashboardShell({
           ) : (
             <>
               {children}
-              <div className="border-border/70 bg-card flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="text-muted-foreground text-sm">
-                    {showSave
-                      ? "Save this section when you’re ready, then continue."
-                      : "Continue to the next section."}
-                  </p>
-                  {saveError ? (
-                    <p role="alert" className="text-destructive mt-1 text-sm">
-                      {saveError}
+              {showBar ? (
+                <div className="border-border/70 bg-card flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-muted-foreground text-sm">
+                      {showSave
+                        ? "Save this section when you’re ready, then continue."
+                        : "Continue to the next section."}
                     </p>
-                  ) : null}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {showSave ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="min-h-11"
-                      disabled={sectionBusy !== null || saveStatus === "saving"}
-                      onClick={() => void onSave()}
-                    >
-                      {sectionBusy === "save" || saveStatus === "saving"
-                        ? "Saving…"
-                        : dirty
-                          ? "Save"
-                          : "Saved"}
-                    </Button>
-                  ) : null}
-                  {nextItem ? (
-                    <Button
-                      type="button"
-                      className="min-h-11"
-                      disabled={sectionBusy !== null || saveStatus === "saving"}
-                      onClick={() => void onNext()}
-                    >
-                      {sectionBusy === "next"
-                        ? dirty
+                    {saveError ? (
+                      <p role="alert" className="text-destructive mt-1 text-sm">
+                        {saveError}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {showSave ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11"
+                        disabled={sectionBusy !== null || saveStatus === "saving"}
+                        onClick={() => void onSave()}
+                      >
+                        {sectionBusy === "save" || saveStatus === "saving"
                           ? "Saving…"
-                          : "Opening…"
-                        : `Next: ${nextItem.label}`}
-                    </Button>
-                  ) : null}
+                          : dirty
+                            ? "Save"
+                            : "Saved"}
+                      </Button>
+                    ) : null}
+                    {nextItem ? (
+                      <Button
+                        type="button"
+                        className="min-h-11"
+                        disabled={sectionBusy !== null || saveStatus === "saving"}
+                        onClick={() => void onNext()}
+                      >
+                        {sectionBusy === "next"
+                          ? dirty
+                            ? "Saving…"
+                            : "Opening…"
+                          : `Next: ${nextItem.label}`}
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </>
           )}
         </section>

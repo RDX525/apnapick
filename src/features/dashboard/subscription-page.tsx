@@ -74,8 +74,8 @@ export function SubscriptionPage() {
             </Badge>
           </div>
           <p role="status" className="text-muted-foreground mt-3 text-sm">
-            Paid plans are coming soon. Checkout is disabled for now — you can keep
-            using the Free plan.
+            Paid plans are coming soon. Checkout is disabled for now — you can keep using
+            the Free plan.
           </p>
         </div>
 
@@ -130,7 +130,7 @@ export function SubscriptionPage() {
 
         {features ? (
           <div className="border-border/70 bg-card text-muted-foreground rounded-2xl border p-5 text-sm">
-            <p className="text-foreground font-medium">Entitlements</p>
+            <p className="text-foreground font-medium">What’s included</p>
             <p className="mt-2">
               Photos {features.maxPhotos} · Products {features.maxProducts} · Team{" "}
               {features.maxTeamMembers} · Sponsored eligible{" "}

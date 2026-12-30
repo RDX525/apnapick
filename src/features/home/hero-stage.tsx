@@ -1,29 +1,32 @@
-import { LocateFixed, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, LocateFixed, Search, ShieldCheck } from "lucide-react";
 import { CoverPhoto } from "@/components/media/cover-photo";
-import { MEDIA } from "@/config/visual-media";
+import { MEDIA, searchCover } from "@/config/visual-media";
 
-const HERO_TICKER = [
-  "Pav bhaji under ₹200",
-  "Chicken curry under ₹300",
-  "Haircut open now",
-  "Plumber nearby",
-  "Black shirt under ₹1500",
-  "WhatsApp, call, or go",
-] as const;
+type FeaturedSearch = { query: string; total: number };
 
-export function HeroStage() {
+export function HeroStage({
+  featured,
+  examples,
+}: {
+  featured: FeaturedSearch | null;
+  examples: string[];
+}) {
   return (
-    <div className="relative isolate mx-auto w-full min-w-0 max-w-lg lg:max-w-none">
-      <MobileEditorialCard />
-      <DesktopDiscoveryMock />
+    <div className="relative isolate mx-auto w-full max-w-lg min-w-0 lg:max-w-none">
+      <MobileEditorialCard featured={featured} examples={examples} />
+      <DesktopDiscoveryMock featured={featured} />
     </div>
   );
 }
 
-function HeroTickerLine() {
+function placesLabel(total: number) {
+  return total === 1 ? "1 place nearby" : `${total} places nearby`;
+}
+
+function HeroTickerLine({ examples }: { examples: string[] }) {
   return (
     <div className="flex items-center gap-3 pr-3">
-      {HERO_TICKER.map((line) => (
+      {examples.map((line) => (
         <span
           key={line}
           className="text-muted-foreground flex shrink-0 items-center gap-3 text-[11px] font-medium whitespace-nowrap"
@@ -36,7 +39,13 @@ function HeroTickerLine() {
   );
 }
 
-function MobileEditorialCard() {
+function MobileEditorialCard({
+  featured,
+  examples,
+}: {
+  featured: FeaturedSearch | null;
+  examples: string[];
+}) {
   return (
     <div className="relative w-full min-w-0 lg:hidden">
       <div
@@ -46,7 +55,7 @@ function MobileEditorialCard() {
       <div className="ap-glass border-border/70 relative w-full min-w-0 overflow-hidden rounded-[1.5rem] border p-1.5 shadow-[0_24px_60px_-36px_rgb(15_23_42/0.45)]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem]">
           <CoverPhoto
-            src={MEDIA.pavBhaji}
+            src={featured ? searchCover(featured.query) : MEDIA.puneCity}
             alt=""
             sizes="(max-width: 1024px) 100vw, 32rem"
             priority
@@ -59,8 +68,7 @@ function MobileEditorialCard() {
           />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] text-white uppercase ring-1 ring-white/22 backdrop-blur-md">
-              <Sparkles className="size-3" aria-hidden />
-              Intent match
+              Try a search
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/22 backdrop-blur-md">
               <LocateFixed className="size-3.5" aria-hidden />
@@ -69,10 +77,10 @@ function MobileEditorialCard() {
           </div>
           <div className="absolute inset-x-0 bottom-0 p-3">
             <p className="text-[10px] font-semibold tracking-[0.16em] text-white/70 uppercase">
-              Tonight · Under ₹200
+              {featured ? placesLabel(featured.total) : "Discover"}
             </p>
             <p className="font-display mt-0.5 text-[1.55rem] leading-none tracking-tight text-white">
-              Pav bhaji
+              {featured?.query ?? "Pune, nearby"}
             </p>
           </div>
         </div>
@@ -80,9 +88,9 @@ function MobileEditorialCard() {
           <ShieldCheck className="text-sea size-3.5 shrink-0" aria-hidden />
           <div className="ap-marquee ap-hero-ticker min-w-0 flex-1">
             <div className="ap-marquee-track">
-              <HeroTickerLine />
+              <HeroTickerLine examples={examples} />
               <div aria-hidden>
-                <HeroTickerLine />
+                <HeroTickerLine examples={examples} />
               </div>
             </div>
           </div>
@@ -92,7 +100,7 @@ function MobileEditorialCard() {
   );
 }
 
-function DesktopDiscoveryMock() {
+function DesktopDiscoveryMock({ featured }: { featured: FeaturedSearch | null }) {
   return (
     <div className="relative hidden lg:block">
       <div aria-hidden className="ap-hero-glow" />
@@ -140,8 +148,7 @@ function DesktopDiscoveryMock() {
 
           <div className="relative flex items-center justify-between">
             <span className="bg-card/85 text-foreground ring-border inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm ring-1 backdrop-blur-md">
-              <Sparkles className="text-sea size-3.5" aria-hidden />
-              Discovery preview
+              How it works
             </span>
             <span className="bg-card/85 text-sea ring-border inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm ring-1 backdrop-blur-md">
               <LocateFixed className="size-3.5" aria-hidden />
@@ -159,11 +166,11 @@ function DesktopDiscoveryMock() {
                   Example search
                 </p>
                 <p className="text-foreground mt-0.5 truncate text-sm font-medium">
-                  Chicken curry under ₹300 near me
+                  {featured?.query ?? "Dish, service, or place"}
                 </p>
               </div>
               <span className="bg-sea text-primary-foreground grid size-8 shrink-0 place-items-center rounded-xl shadow-sm">
-                <Sparkles className="size-3.5" aria-hidden />
+                <ArrowRight className="size-3.5" aria-hidden />
               </span>
             </div>
           </div>
@@ -171,7 +178,7 @@ function DesktopDiscoveryMock() {
           <div className="bg-card/95 ring-border relative mt-4 ml-auto w-[94%] overflow-hidden rounded-[1.6rem] shadow-[0_30px_70px_-38px_rgb(15_23_42/0.5)] ring-1 backdrop-blur-md">
             <div className="group relative h-36 overflow-hidden">
               <CoverPhoto
-                src={MEDIA.curry}
+                src={featured ? searchCover(featured.query) : MEDIA.puneCity}
                 alt=""
                 sizes="28rem"
                 quality={85}
@@ -182,20 +189,14 @@ function DesktopDiscoveryMock() {
                 className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/58%),transparent_58%)]"
                 aria-hidden
               />
-              <div className="absolute top-3 left-3">
-                <span className="text-sea inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1.5 text-[10px] font-bold tracking-[0.08em] uppercase shadow-sm backdrop-blur">
-                  <Sparkles className="size-3" aria-hidden />
-                  Intent match
-                </span>
-              </div>
             </div>
 
             <div className="p-5">
               <p className="font-display text-ink text-xl leading-tight">
-                Chicken curry under ₹300
+                {featured ? placesLabel(featured.total) : "Places near you"}
               </p>
               <p className="text-muted-foreground mt-1 text-xs">
-                Search the dish, budget, and area — listings show only when they match.
+                Compare distance, prices, and reviews in one list.
               </p>
 
               <div className="bg-sea/8 border-sea/10 mt-4 flex items-center gap-3 rounded-2xl border px-3 py-2.5">
@@ -207,7 +208,7 @@ function DesktopDiscoveryMock() {
                     WhatsApp, call, or go
                   </p>
                   <p className="text-muted-foreground mt-0.5 text-[10px]">
-                    Results stay empty until a real published listing matches the query.
+                    Reach the business directly, with nothing in between.
                   </p>
                 </div>
               </div>
@@ -233,7 +234,7 @@ function DesktopDiscoveryMock() {
         </div>
         <div className="text-muted-foreground relative flex items-start gap-2 px-2 pt-3 text-xs leading-relaxed">
           <ShieldCheck className="text-sea size-4" aria-hidden />
-          Organic matches stay independent from clearly labeled sponsored results.
+          Businesses can’t pay to rank higher. Ads are always labelled.
         </div>
       </div>
     </div>

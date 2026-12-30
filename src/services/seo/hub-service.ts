@@ -94,22 +94,22 @@ function buildIntro(hub: {
   const place = hub.areaName ?? "Pune";
   if (hub.itemName) {
     return hub.indexable
-      ? `Explore ${hub.businessCount} places in ${place} known for ${hub.itemName.toLowerCase()}. Real listings only — no placeholder inventory.`
-      : `We’re gathering enough verified ${hub.itemName.toLowerCase()} listings in ${place} before this page becomes indexable.`;
+      ? `Explore ${hub.businessCount} places in ${place} known for ${hub.itemName.toLowerCase()}.`
+      : `We’re still adding places for ${hub.itemName.toLowerCase()} in ${place}. Check back soon.`;
   }
   if (hub.facetName) {
     return hub.indexable
       ? `Browse ${hub.facetName.toLowerCase()} ${hub.categoryName.toLowerCase()} in ${place} with live menus, services, and reviews.`
-      : `This ${hub.facetName.toLowerCase()} hub stays non-indexable until enough real ${hub.categoryName.toLowerCase()} listings exist in ${place}.`;
+      : `We’re still adding ${hub.facetName.toLowerCase()} ${hub.categoryName.toLowerCase()} in ${place}. Check back soon.`;
   }
   if (hub.areaName) {
     return hub.indexable
-      ? `Discover ${hub.businessCount} published ${hub.categoryName.toLowerCase()} in ${place} on ApnaPick.`
-      : `Category × area pages only become indexable once enough published ${hub.categoryName.toLowerCase()} are live in ${place}.`;
+      ? `${hub.categoryName}: ${hub.businessCount} places to explore in ${place}.`
+      : `We’re still adding ${hub.categoryName.toLowerCase()} in ${place}. Check back soon.`;
   }
   return hub.indexable
-    ? `Find ${hub.categoryName.toLowerCase()} across Pune — filter by neighbourhood, cuisine, or service intent.`
-    : `The ${hub.categoryName} hub indexes only after enough published listings exist citywide.`;
+    ? `Find ${hub.categoryName.toLowerCase()} across Pune — by neighbourhood, cuisine, or service.`
+    : `We’re still adding ${hub.categoryName.toLowerCase()} across Pune. Check back soon.`;
 }
 
 function relatedFromCategory(

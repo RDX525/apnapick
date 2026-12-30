@@ -83,7 +83,7 @@ export function AuthShell({
                 />
                 <span className="text-sea absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/94 px-2.5 py-1.5 text-[10px] font-bold tracking-[0.08em] uppercase shadow-sm backdrop-blur">
                   <Sparkles className="size-3" aria-hidden />
-                  Intent match
+                  Great match
                 </span>
               </div>
               <div className="px-4 py-3.5">

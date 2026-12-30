@@ -3,7 +3,7 @@ const unsplash = (photoId: string, width = 1800) =>
   `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=${width}&q=80`;
 
 export const MEDIA = {
-  puneCity: "/images/ShaniwarWada.jpg",
+  puneCity: "/images/shaniwar-wada-cover.jpg",
   loginAtmosphere: unsplash("photo-1517248135467-4c7edcad34c4", 1200),
   restaurants: unsplash("photo-1414235077428-338989a2e8c0"),
   foodDining: unsplash("photo-1414235077428-338989a2e8c0"),
@@ -23,7 +23,7 @@ export const MEDIA = {
     "https://images.pexels.com/photos/34382327/pexels-photo-34382327.jpeg?auto=compress&cs=tinysrgb&w=1200",
   pizza: unsplash("photo-1574071318508-1cdbab80d002", 900),
   noodles: unsplash("photo-1569718212165-3a8278d5f624", 900),
-  thali: unsplash("photo-1547592180-85f173990554", 900),
+  thali: "/media/dish-thali.jpg",
   misalPav:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Katakirr_Misal_Pav.jpg/1920px-Katakirr_Misal_Pav.jpg",
   pavBhaji: "/images/Pav%20Bhaji.jpeg",
@@ -62,6 +62,9 @@ const ITEM_IMAGES: Record<string, string> = {
   "skin fade": MEDIA.barberCut,
   "filter coffee": MEDIA.coffee,
   "leaking tap repair": MEDIA.plumberWork,
+  coffee: MEDIA.coffee,
+  haircut: MEDIA.barberCut,
+  thali: MEDIA.thali,
 };
 
 export function categoryCover(slug?: string | null, label?: string | null): string {
@@ -127,4 +130,11 @@ export function categoryCover(slug?: string | null, label?: string | null): stri
 
 export function itemCover(name: string): string {
   return ITEM_IMAGES[name.toLowerCase()] ?? MEDIA.foodDining;
+}
+
+/** Cover for a free-text search: a named dish first, then its category. */
+export function searchCover(query: string): string {
+  const q = query.toLowerCase();
+  const item = Object.keys(ITEM_IMAGES).find((name) => q.includes(name));
+  return item ? ITEM_IMAGES[item]! : categoryCover(null, q);
 }

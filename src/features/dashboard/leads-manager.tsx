@@ -13,7 +13,7 @@ export function LeadsManagerPage() {
     <DashboardShell
       activePath="/business/dashboard/leads"
       title="Leads"
-      description="Enquiries, calls, and direction intents from ApnaPick."
+      description="Enquiries, calls, and direction requests from ApnaPick."
     >
       <ul className="space-y-3">
         {workspace.leads.length === 0 ? (

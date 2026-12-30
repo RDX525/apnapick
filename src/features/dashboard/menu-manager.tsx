@@ -73,7 +73,7 @@ export function MenuManagerPage() {
     <DashboardShell
       activePath="/business/dashboard/menu"
       title="Menu"
-      description="Menu → category → item → description → price → dietary attributes."
+      description="Group dishes by category, then add prices and dietary details."
     >
       <div className="flex flex-col gap-2 sm:flex-row">
         <Label htmlFor="menu-category-name" className="sr-only">

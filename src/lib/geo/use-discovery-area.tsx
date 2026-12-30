@@ -16,21 +16,18 @@ import {
   CURRENT_LOCATION_VALUE,
   isCurrentLocationValue,
   locateDevicePosition,
+  queryGeolocationPermission,
 } from "@/lib/geo/device-location";
 import {
   DISCOVERY_AREA_EVENT,
   DISCOVERY_AREA_SESSION_KEY,
   emitDiscoveryArea,
   keepCurrentLocationSelection,
-  openLocationAccess,
   persistCurrentLocation,
   requestDeviceLocation,
   writeDiscoveryArea,
 } from "@/lib/geo/location-access";
-import {
-  loadSessionLocation,
-  saveSessionLocation,
-} from "@/lib/geo/session-location";
+import { loadSessionLocation, saveSessionLocation } from "@/lib/geo/session-location";
 
 type DiscoveryAreaValue = {
   area: string;
@@ -149,15 +146,13 @@ function useDiscoveryAreaController(enableLocate: boolean) {
       };
     }
 
-    queueMicrotask(() => {
-      if (cancelled) return;
+    // Only read GPS on load when the visitor already allowed it. Everyone else
+    // is asked when they choose "Use my location", never on arrival.
+    void (async () => {
+      const permission = await queryGeolocationPermission();
+      if (cancelled || permission !== "granted") return;
       setLocating(true);
-      writeDiscoveryArea(CURRENT_LOCATION_VALUE);
-      setAreaState(CURRENT_LOCATION_VALUE);
-      emitDiscoveryArea(CURRENT_LOCATION_VALUE);
-    });
-
-    void locateDevicePosition().then(async (result) => {
+      const result = await locateDevicePosition();
       if (cancelled) return;
       const chosen = readSavedArea();
       if (chosen && isDiscoveryAreaSlug(chosen)) {
@@ -178,17 +173,10 @@ function useDiscoveryAreaController(enableLocate: boolean) {
         setAreaState(resolved.areaSlug ?? CURRENT_LOCATION_VALUE);
         return;
       }
-      if (result.reason === "denied") {
-        keepCurrentLocationSelection();
-        setAreaState(CURRENT_LOCATION_VALUE);
-        setPlaceLabel(null);
-        openLocationAccess("denied");
-        return;
-      }
       keepCurrentLocationSelection();
       setAreaState(CURRENT_LOCATION_VALUE);
       setPlaceLabel(null);
-    });
+    })();
 
     return () => {
       cancelled = true;
@@ -254,14 +242,16 @@ export function DiscoveryAreaProvider({
 }) {
   const value = useDiscoveryAreaController(enableLocate);
   return (
-    <DiscoveryAreaContext.Provider value={value}>{children}</DiscoveryAreaContext.Provider>
+    <DiscoveryAreaContext.Provider value={value}>
+      {children}
+    </DiscoveryAreaContext.Provider>
   );
 }
 
 /**
- * Shared dropdown area. On load, request GPS and snap the picker to
- * Kharadi, Wagholi, or Lohegaon when the place name or pin is in that
- * neighbourhood. Otherwise the menu shows the current location name.
+ * Shared dropdown area. If location is already allowed, snap the picker to
+ * Kharadi, Wagholi, or Lohegaon when the pin is in that neighbourhood.
+ * Otherwise the menu stays unset until the visitor picks an option.
  */
 export function useDiscoveryArea() {
   const ctx = useContext(DiscoveryAreaContext);

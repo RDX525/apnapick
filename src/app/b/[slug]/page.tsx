@@ -174,8 +174,10 @@ export default async function BusinessProfilePage({ params }: Props) {
       <div className="ap-surface overflow-hidden rounded-[1.75rem]">
         <div className="flex snap-x snap-mandatory gap-1 overflow-x-auto sm:grid sm:grid-cols-3 sm:grid-rows-2 sm:overflow-visible">
           <div
-            className={`ap-media-gradient relative min-h-52 w-[88%] shrink-0 snap-center sm:row-span-2 sm:min-h-[320px] sm:w-auto ${
-              business.photos.length > 1 ? "sm:col-span-2" : "sm:col-span-3"
+            className={`ap-media-gradient relative min-h-52 shrink-0 snap-center sm:row-span-2 sm:min-h-[320px] sm:w-auto ${
+              business.photos.length > 1
+                ? "w-[88%] sm:col-span-2"
+                : "w-full sm:col-span-3"
             }`}
           >
             {business.photos[0] ? (
@@ -202,9 +204,7 @@ export default async function BusinessProfilePage({ params }: Props) {
                     <p className="text-sm font-medium text-white">
                       {business.categoryLabel ?? "Local business"}
                     </p>
-                    <p className="mt-1 text-xs text-white/75">
-                      Photos from this business are coming soon
-                    </p>
+                    <p className="mt-1 text-xs text-white/75">No photos added yet</p>
                   </div>
                 </div>
               </>

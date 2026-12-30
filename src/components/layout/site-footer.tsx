@@ -10,8 +10,8 @@ export function SiteFooter() {
             Apna<span className="ap-brand-pick">Pick</span>
           </p>
           <p className="text-muted-foreground mt-3 max-w-sm text-sm leading-relaxed">
-            Intent-first local discovery for Pune. Search what you need — we match
-            businesses that actually offer it.
+            Local discovery for Pune. Search what you need — we match businesses that
+            actually offer it.
           </p>
         </div>
         <div>

@@ -31,15 +31,18 @@ export async function hydrateSearchCandidates(
   if (!supabase) return candidates;
 
   const ids = [...new Set(candidates.map((c) => c.businessId))];
-  const terms = [
-    ...parsed.itemTerms,
-    ...parsed.expandedTerms,
-    ...parsed.serviceTerms,
-  ];
+  const terms = [...parsed.itemTerms, ...parsed.expandedTerms, ...parsed.serviceTerms];
 
-  const [phonesRes, productsRes, servicesRes, menusRes, photosRes, categoriesRes] =
-    await Promise.all([
-    supabase.from("businesses").select("id, phone").in("id", ids),
+  const [
+    phonesRes,
+    productsRes,
+    servicesRes,
+    menusRes,
+    photosRes,
+    categoriesRes,
+    hoursRes,
+  ] = await Promise.all([
+    supabase.from("businesses").select("id, phone, metadata").in("id", ids),
     supabase
       .from("products")
       .select("business_id, name, price_cents, is_available, deleted_at")
@@ -64,19 +67,36 @@ export async function hydrateSearchCandidates(
       .from("business_categories")
       .select("business_id, is_primary, categories ( slug, name )")
       .in("business_id", ids),
+    supabase.from("business_hours").select("business_id").in("business_id", ids),
   ]);
 
-  if (phonesRes.error) log.error("hydrate_phones_failed", { message: phonesRes.error.message });
+  if (phonesRes.error)
+    log.error("hydrate_phones_failed", { message: phonesRes.error.message });
   if (productsRes.error) {
     log.error("hydrate_products_failed", { message: productsRes.error.message });
   }
   if (servicesRes.error) {
     log.error("hydrate_services_failed", { message: servicesRes.error.message });
   }
-  if (menusRes.error) log.error("hydrate_menus_failed", { message: menusRes.error.message });
-  if (photosRes.error) log.error("hydrate_photos_failed", { message: photosRes.error.message });
+  if (menusRes.error)
+    log.error("hydrate_menus_failed", { message: menusRes.error.message });
+  if (photosRes.error)
+    log.error("hydrate_photos_failed", { message: photosRes.error.message });
   if (categoriesRes.error) {
     log.error("hydrate_categories_failed", { message: categoriesRes.error.message });
+  }
+
+  if (hoursRes.error)
+    log.error("hydrate_hours_failed", { message: hoursRes.error.message });
+
+  // The search RPC reports "closed" when a listing has no hours at all.
+  // Only repeat that claim when hours exist or the owner closed temporarily.
+  const closedIsKnown = new Set<string>(
+    hoursRes.error ? ids : (hoursRes.data ?? []).map((row) => String(row.business_id)),
+  );
+  for (const row of phonesRes.data ?? []) {
+    const metadata = row.metadata as Record<string, unknown> | null;
+    if (metadata?.temporarilyClosed === true) closedIsKnown.add(row.id as string);
   }
 
   const phoneById = new Map<string, string | null>();
@@ -165,18 +185,18 @@ export async function hydrateSearchCandidates(
     const fallbackPrice =
       matched?.priceCents ??
       catalog.find(
-        (item) =>
-          fallbackName &&
-          item.name.toLowerCase() === fallbackName.toLowerCase(),
+        (item) => fallbackName && item.name.toLowerCase() === fallbackName.toLowerCase(),
       )?.priceCents ??
       null;
     const categories = categoriesById.get(candidate.businessId);
-    const uniqueCategories = categories
-      ? [...new Set(categories)]
-      : candidate.categories;
+    const uniqueCategories = categories ? [...new Set(categories)] : candidate.categories;
 
     return {
       ...candidate,
+      openNow:
+        candidate.openNow === false && !closedIsKnown.has(candidate.businessId)
+          ? null
+          : candidate.openNow,
       phone: phoneById.get(candidate.businessId) ?? candidate.phone ?? null,
       matchedItemName: fallbackName,
       matchedItemPriceCents: fallbackPrice,

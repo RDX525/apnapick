@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "ApnaPick — intent-first local discovery for Pune";
+export const alt = "ApnaPick — find local places in Pune";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -34,7 +34,7 @@ export default function OpenGraphImage() {
           What are you looking for?
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#a8b1c2" }}>
-          Trusted, intent-first discovery across Pune.
+          The dish, the service, the budget. Found nearby.
         </div>
       </div>
     </div>,

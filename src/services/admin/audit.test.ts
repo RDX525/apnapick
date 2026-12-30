@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   insert: vi.fn(),
-  createAdminDataClient: vi.fn(async () => null),
+  createAdminDataClient: vi.fn<() => Promise<unknown>>(async () => null),
 }));
 
 vi.mock("@/lib/db/supabase-admin", () => ({
@@ -73,9 +73,9 @@ describe("writeAdminAudit", () => {
 describe("actorEmailFromAuditRow", () => {
   it("uses the auth email map first, then new_data.actorEmail", () => {
     const emails = new Map([["actor-1", "ops@example.com"]]);
-    expect(actorEmailFromAuditRow("actor-1", emails, { actorEmail: "other@example.com" })).toBe(
-      "ops@example.com",
-    );
+    expect(
+      actorEmailFromAuditRow("actor-1", emails, { actorEmail: "other@example.com" }),
+    ).toBe("ops@example.com");
     expect(
       actorEmailFromAuditRow("missing", emails, { actorEmail: "stored@example.com" }),
     ).toBe("stored@example.com");

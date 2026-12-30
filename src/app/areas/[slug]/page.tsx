@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BackLink } from "@/components/navigation/back-link";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
-import { cache } from "react";
 import { notFound } from "next/navigation";
 import { BusinessResultCard } from "@/components/search/business-result-card";
 import { EmptyState } from "@/components/states/empty-state";
@@ -16,7 +15,7 @@ import { DEFAULT_AREAS, DEFAULT_CATEGORIES } from "@/config/consumer-content";
 import { titleCaseSlug } from "@/config/seo-taxonomy";
 import { seoPageMeetsDensity } from "@/config/seo-density";
 import { PUNE_AREAS } from "@/domain/catalog/lexicon";
-import { listPublishedBusinesses } from "@/repositories/consumer/business-repository";
+import { listBusinessesInArea } from "@/repositories/consumer/business-repository";
 import type { SeoHubPage } from "@/domain/seo/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -27,21 +26,12 @@ function isLiveAreaPageSlug(slug: string) {
   return slug === "pune" || DEFAULT_AREAS.some((area) => area.slug === slug);
 }
 
-const getAreaBusinesses = cache(async (slug: string) => {
-  const { items } = await listPublishedBusinesses(80);
-  if (slug === "pune") return items;
-  return items.filter((business) => {
-    const suburb = business.suburb?.toLowerCase().replace(/\s+/g, "-");
-    return suburb === slug || business.city?.toLowerCase() === slug;
-  });
-});
-
 export async function generateMetadata({ params }: Props) {
   const { slug: raw } = await params;
   const slug = raw.toLowerCase();
   if (!isLiveAreaPageSlug(slug)) notFound();
   const label = PUNE_AREAS[slug]?.label ?? titleCaseSlug(slug);
-  const businesses = await getAreaBusinesses(slug);
+  const businesses = await listBusinessesInArea(slug);
   const indexable = seoPageMeetsDensity("area", businesses.length);
 
   return buildPageMetadata({
@@ -60,7 +50,7 @@ export default async function AreaPage({ params }: Props) {
   const known = DEFAULT_AREAS.find((a) => a.slug === slug);
   const label = PUNE_AREAS[slug]?.label ?? known?.name ?? titleCaseSlug(slug);
 
-  const businesses = (await getAreaBusinesses(slug)).slice(0, 40);
+  const businesses = (await listBusinessesInArea(slug)).slice(0, 40);
 
   const indexable = seoPageMeetsDensity("area", businesses.length);
 
@@ -124,7 +114,7 @@ export default async function AreaPage({ params }: Props) {
       <h1 className="font-display text-ink mt-4 text-3xl sm:text-4xl">Explore {label}</h1>
       <p className="text-muted-foreground mt-2 max-w-2xl">
         {indexable
-          ? `Discover places around ${label} by category or search intent.`
+          ? `Discover places around ${label} by category or search.`
           : `Explore nearby searches while more local businesses complete their profiles.`}
       </p>
 

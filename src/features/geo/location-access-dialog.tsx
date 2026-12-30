@@ -34,19 +34,19 @@ const COPY: Record<
   denied: {
     title: "Location is blocked",
     description:
-      "Enable location for this site in your browser settings, then tap Try again. The menu stays on Current location until you pick Kharadi, Wagholi, or Lohegaon.",
+      "Allow location for this site in your browser settings, then try again. Or simply choose an area from the menu.",
     action: "Try again",
   },
   unavailable: {
     title: "Couldn't read your location",
     description:
-      "Check that location is turned on, then try again. Until then the menu stays on Current location — or pick a neighbourhood.",
+      "Check that location is turned on, then try again. Or simply choose an area from the menu.",
     action: "Try again",
   },
   unsupported: {
     title: "Location isn't available",
     description:
-      "This browser can't share your location. The menu stays on Current location, or pick Kharadi, Wagholi, or Lohegaon.",
+      "This browser can't share your location. Choose an area from the menu instead.",
     action: "Try again",
   },
 };

@@ -103,7 +103,9 @@ function sanitizeHours(hours: DayHours[]): DayHours[] {
   });
 }
 
-function photosForSave(photos: DashboardWorkspace["photos"]) {
+function photosForSave(
+  photos: DashboardWorkspace["photos"],
+): Omit<DashboardWorkspace["photos"][number], "previewUrl">[] {
   const rows = photos.map((photo) => ({
     id: photo.id,
     name: photo.name,
@@ -115,8 +117,7 @@ function photosForSave(photos: DashboardWorkspace["photos"]) {
       : null,
   }));
   const coverId =
-    rows.find((photo) => photo.isCover || photo.role === "cover")?.id ??
-    rows[0]?.id;
+    rows.find((photo) => photo.isCover || photo.role === "cover")?.id ?? rows[0]?.id;
   return rows.map((photo) => {
     const isCover = photo.id === coverId;
     return {

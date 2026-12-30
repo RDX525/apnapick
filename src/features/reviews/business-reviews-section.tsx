@@ -91,7 +91,7 @@ export function BusinessReviewsSection({
           Reviews
         </h2>
         <p className="text-muted-foreground mt-1 text-sm">
-          Ratings are aggregated server-side from published reviews only.
+          From people who have visited.
         </p>
       </div>
 

@@ -22,9 +22,12 @@ function visibleBusinessDescription(row: {
     row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
       ? (row.metadata as Record<string, unknown>)
       : {};
-  return metadata.adminModerationStatus === "hidden"
-    ? null
-    : ((row.description as string | null) ?? null);
+  if (metadata.adminModerationStatus === "hidden") return null;
+  const description = (row.description as string | null) ?? null;
+  // Imported rows carry raw OpenStreetMap tags such as "Coffee_Shop".
+  return metadata.source === "openstreetmap"
+    ? (description?.replaceAll("_", " ") ?? null)
+    : description;
 }
 
 async function queryPublishedBusinesses(
@@ -446,3 +449,13 @@ export async function listBusinessesByCategoryArea(
     return catOk && areaOk;
   });
 }
+
+/** Published listings shown on an area page. */
+export const listBusinessesInArea = cache(async (slug: string) => {
+  const { items } = await listPublishedBusinesses(80);
+  if (slug === "pune") return items;
+  return items.filter((business) => {
+    const suburb = business.suburb?.toLowerCase().replace(/\s+/g, "-");
+    return suburb === slug || business.city?.toLowerCase() === slug;
+  });
+});

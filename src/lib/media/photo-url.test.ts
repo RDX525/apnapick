@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { isUsableImageSrc, pickCoverPhotoUrl, pickImageSrc, resolvePhotoUrl } from "@/lib/media/photo-url";
+import {
+  isUsableImageSrc,
+  pickCoverPhotoUrl,
+  pickImageSrc,
+  resolvePhotoUrl,
+} from "@/lib/media/photo-url";
 
 describe("isUsableImageSrc", () => {
   it("accepts absolute http(s) urls and root-relative paths", () => {
     expect(isUsableImageSrc("https://images.unsplash.com/photo.jpg")).toBe(true);
-    expect(isUsableImageSrc("http://127.0.0.1:54321/storage/v1/object/public/x.jpg")).toBe(
-      true,
-    );
+    expect(
+      isUsableImageSrc("http://127.0.0.1:54321/storage/v1/object/public/x.jpg"),
+    ).toBe(true);
     expect(isUsableImageSrc("/images/Pav%20Bhaji.jpeg")).toBe(true);
   });
 
@@ -21,7 +26,9 @@ describe("isUsableImageSrc", () => {
 
 describe("pickImageSrc", () => {
   it("falls back when the preferred src cannot be rendered", () => {
-    expect(pickImageSrc("local/abc", "/images/fallback.jpg")).toBe("/images/fallback.jpg");
+    expect(pickImageSrc("local/abc", "/images/fallback.jpg")).toBe(
+      "/images/fallback.jpg",
+    );
     expect(pickImageSrc("/images/cover.jpg", "/images/fallback.jpg")).toBe(
       "/images/cover.jpg",
     );
@@ -65,17 +72,17 @@ describe("resolvePhotoUrl", () => {
   const supabaseUrl = "https://example.supabase.co";
 
   it("returns null for onboarding placeholder paths", () => {
-    expect(resolvePhotoUrl("local/22e6a011-0c57-4570-99a1-d63b23e0f65d", supabaseUrl)).toBe(
-      null,
-    );
+    expect(
+      resolvePhotoUrl("local/22e6a011-0c57-4570-99a1-d63b23e0f65d", supabaseUrl),
+    ).toBe(null);
   });
 
   it("passes through already-usable urls", () => {
     expect(resolvePhotoUrl("https://images.pexels.com/photo.jpg", supabaseUrl)).toBe(
       "https://images.pexels.com/photo.jpg",
     );
-    expect(resolvePhotoUrl("/images/ShaniwarWada.jpg", supabaseUrl)).toBe(
-      "/images/ShaniwarWada.jpg",
+    expect(resolvePhotoUrl("/images/shaniwar-wada-cover.jpg", supabaseUrl)).toBe(
+      "/images/shaniwar-wada-cover.jpg",
     );
   });
 

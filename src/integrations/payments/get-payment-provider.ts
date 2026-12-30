@@ -1,9 +1,11 @@
 import "server-only";
 
-import { RazorpayPaymentProvider, hasRazorpayConfig } from "@/integrations/payments/razorpay-provider";
+import {
+  RazorpayPaymentProvider,
+  hasRazorpayConfig,
+} from "@/integrations/payments/razorpay-provider";
 import { StubPaymentProvider } from "@/integrations/payments/stub-provider";
 import type { PaymentProvider } from "@/integrations/payments/types";
-import { BILLING_CHECKOUT_ENABLED } from "@/config/billing-plans";
 import { AppError } from "@/lib/errors/app-error";
 
 let cached: PaymentProvider | null = null;
@@ -12,12 +14,12 @@ export { hasRazorpayConfig };
 
 /**
  * Prefer Razorpay when configured.
- * Paid checkout is currently off; production only requires Razorpay keys when
- * BILLING_CHECKOUT_ENABLED is true.
+ * The stub accepts unsigned webhooks, so production must never fall back to it,
+ * even while paid checkout is switched off.
  */
 export function createPaymentProvider(): PaymentProvider {
   if (hasRazorpayConfig()) return new RazorpayPaymentProvider();
-  if (process.env.NODE_ENV === "production" && BILLING_CHECKOUT_ENABLED) {
+  if (process.env.NODE_ENV === "production") {
     throw new AppError({
       message: "Razorpay is not configured",
       code: "BILLING_NOT_CONFIGURED",

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { POPULAR_SEARCHES } from "@/config/consumer-content";
 import { AreaSelect } from "@/features/geo/area-select";
 import { CURRENT_LOCATION_VALUE } from "@/lib/geo/device-location";
 import { isDiscoveryAreaSlug } from "@/config/geo-areas";
@@ -40,27 +39,13 @@ export function SearchBox({
     }
   }, [initialArea, setArea]);
 
-  useEffect(() => {
-    if (query) return;
-    const input = inputRef.current;
-    if (!input) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let index = 0;
-    const id = window.setInterval(() => {
-      index = (index + 1) % POPULAR_SEARCHES.length;
-      if (document.activeElement !== input) {
-        input.placeholder = POPULAR_SEARCHES[index] ?? POPULAR_SEARCHES[0];
-      }
-    }, 3200);
-    return () => window.clearInterval(id);
-  }, [query]);
-
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const q =
-      query.trim() ||
-      inputRef.current?.placeholder ||
-      POPULAR_SEARCHES[0];
+    const q = query.trim();
+    if (!q) {
+      inputRef.current?.focus();
+      return;
+    }
     startTransition(() => {
       router.push(
         discoverySearchHref({
@@ -76,11 +61,11 @@ export function SearchBox({
     <form
       onSubmit={onSubmit}
       role="search"
-        className={cn(
-          "ap-glass w-full min-w-0 rounded-[1.55rem] p-1.5 sm:rounded-[1.75rem] sm:p-2",
-          size === "compact" && "rounded-2xl",
-          className,
-        )}
+      className={cn(
+        "ap-glass w-full min-w-0 rounded-[1.55rem] p-1.5 sm:rounded-[1.75rem] sm:p-2",
+        size === "compact" && "rounded-2xl",
+        className,
+      )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="sr-only" htmlFor="apnapick-search">
@@ -93,7 +78,7 @@ export function SearchBox({
             id="apnapick-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={POPULAR_SEARCHES[0]}
+            placeholder="Dish, service, or place"
             autoFocus={autoFocus}
             autoComplete="off"
             className={cn(

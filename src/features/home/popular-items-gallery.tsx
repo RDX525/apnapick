@@ -27,7 +27,9 @@ function ItemCard({
       href={item.href}
       className={cn(
         "group relative flex min-h-[11.5rem] flex-col overflow-hidden rounded-[1.45rem] ring-1 ring-black/5 sm:min-h-[15.5rem] sm:rounded-[1.75rem]",
-        featured ? "min-h-[18.5rem] sm:min-h-[21rem] lg:min-h-full" : "lg:min-h-[15.5rem]",
+        featured
+          ? "min-h-[18.5rem] sm:min-h-[21rem] lg:min-h-full"
+          : "lg:min-h-[15.5rem]",
       )}
     >
       <CoverPhoto
@@ -45,13 +47,13 @@ function ItemCard({
         className={cn(
           "pointer-events-none absolute inset-0",
           featured
-            ? "bg-[linear-gradient(180deg,rgb(6_16_28/18%)_0%,rgb(6_16_28/12%)_38%,rgb(6_16_28/78%)_100%)]"
-            : "bg-[linear-gradient(180deg,rgb(6_16_28/8%)_0%,rgb(6_16_28/20%)_45%,rgb(6_16_28/78%)_100%)]",
+            ? "bg-[linear-gradient(180deg,rgb(6_16_28/28%)_0%,rgb(6_16_28/10%)_35%,rgb(6_16_28/88%)_100%)]"
+            : "bg-[linear-gradient(180deg,rgb(6_16_28/28%)_0%,rgb(6_16_28/24%)_40%,rgb(6_16_28/90%)_100%)]",
         )}
         aria-hidden
       />
 
-      <div className="relative z-10 flex h-full flex-col p-4 sm:p-6">
+      <div className="relative z-10 flex flex-1 flex-col p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-full bg-white/14 px-2.5 py-1 text-[10px] font-medium tracking-[0.14em] text-white/90 uppercase ring-1 ring-white/20 backdrop-blur-md sm:px-3 sm:text-[11px]">
             {item.kind ?? "Popular"}
@@ -71,7 +73,7 @@ function ItemCard({
           {item.blurb ? (
             <p
               className={cn(
-                "mt-1.5 leading-relaxed text-white/75 sm:mt-2",
+                "mt-1.5 leading-relaxed text-white/85 sm:mt-2",
                 featured ? "text-sm sm:text-base" : "hidden text-xs sm:block",
               )}
             >

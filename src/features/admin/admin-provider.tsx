@@ -107,7 +107,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const saving = pendingActions.size > 0;
   const pendingActionsRef = useRef(pendingActions);
-  pendingActionsRef.current = pendingActions;
+  useEffect(() => {
+    pendingActionsRef.current = pendingActions;
+  }, [pendingActions]);
   const mutationEpochRef = useRef(0);
   const loadApprovalsRef = useRef<() => Promise<void>>(async () => {});
   const lastPayloadKeyRef = useRef("");
@@ -135,8 +137,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setActionError(null);
         const stale =
-          pendingActionsRef.current.size > 0 ||
-          epochAtStart !== mutationEpochRef.current;
+          pendingActionsRef.current.size > 0 || epochAtStart !== mutationEpochRef.current;
         const payloadKey = workspacePayloadKey(body);
         if (!stale && payloadKey === lastPayloadKeyRef.current) {
           setHydrated(true);
@@ -323,9 +324,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               ? removeAdminContentItem(prev, id)
               : {
                   ...prev,
-                  content: prev.content.map((c) =>
-                    c.id === id ? { ...c, status } : c,
-                  ),
+                  content: prev.content.map((c) => (c.id === id ? { ...c, status } : c)),
                 };
           next = appendLocalAudit(
             next,

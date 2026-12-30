@@ -1,20 +1,25 @@
-/** Intent prompts — dish/service + budget, not category names. */
-export const POPULAR_SEARCHES = [
+/**
+ * Searches the homepage may promote, best first. The homepage service runs each
+ * one and shows only those that return live listings, so dish and service
+ * prompts appear by themselves once businesses add matching menus.
+ */
+export const SEARCH_CANDIDATES = [
   "Chicken curry under ₹300 near me",
   "Men's haircut under ₹250 open now",
   "Black shirt for office under ₹1500",
-  "Best chicken curry in Kharadi",
-] as const;
-
-export const TRENDING_SEARCHES = [
-  "Chicken curry under ₹300 in Kharadi",
   "Best biryani in Wagholi",
-  "Men's haircut under ₹500 in Lohegaon",
   "Plumber for leaking tap in Kharadi",
-  "South Indian restaurant open now in Wagholi",
   "AC repair in Lohegaon",
-  "Black shirt for office under ₹1500 in Kharadi",
-  "Fade haircut in Wagholi",
+  "Cafés near me",
+  "Restaurants near me",
+  "Bakery near me",
+  "Thali",
+  "Kebab",
+  "Restaurants in Koregaon Park",
+  "Cafés in Koregaon Park",
+  "Bakery in Koregaon Park",
+  "Barber near me",
+  "Hairdresser in Kharadi",
 ] as const;
 
 export const DEFAULT_CATEGORIES = [
@@ -113,6 +118,24 @@ export const POPULAR_ITEMS = [
     href: "/services/pune/plumber",
     kind: "Service",
     blurb: "Fast fixes when water won’t wait",
+  },
+  {
+    name: "Coffee",
+    href: "/search?q=coffee+near+me",
+    kind: "Café",
+    blurb: "Neighbourhood cafés and slow mornings",
+  },
+  {
+    name: "Haircut",
+    href: "/barbers/pune",
+    kind: "Barber",
+    blurb: "A sharp cut close to home",
+  },
+  {
+    name: "Thali",
+    href: "/search?q=thali",
+    kind: "Dish",
+    blurb: "A full plate, a little of everything",
   },
 ] as const;
 

@@ -21,11 +21,10 @@ const instrument = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: {
-    default: "ApnaPick — Intent-first local discovery",
+    default: "ApnaPick — Find local places in Pune",
     template: "%s · ApnaPick",
   },
-  description:
-    "Search Pune by dish, service, or budget on ApnaPick.",
+  description: "Search Pune by dish, service, or budget on ApnaPick.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ??
       (process.env.NODE_ENV === "production"

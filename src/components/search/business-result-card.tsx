@@ -6,18 +6,13 @@ import { Button } from "@/components/ui/button";
 import { VerifiedBadge, ClaimedBadge } from "@/components/trust/verified-badge";
 import { formatDistance } from "@/lib/geo/distance";
 import { formatInrFromCents } from "@/lib/money/inr";
-import {
-  mapsSearchDirectionsUrl,
-  telHref,
-  whatsappHref,
-} from "@/lib/contact/phone";
+import { mapsSearchDirectionsUrl, telHref, whatsappHref } from "@/lib/contact/phone";
 import { cn } from "@/lib/utils";
 import type { RankedSearchResult } from "@/domain/search/types";
 import type { ConsumerBusinessCard } from "@/domain/consumer/types";
 import { BusinessImage } from "@/components/media/business-image";
-import { CoverPhoto } from "@/components/media/cover-photo";
-import { categoryCover } from "@/config/visual-media";
-import { pickImageSrc } from "@/lib/media/photo-url";
+import { CategoryIcon } from "@/components/media/discovery-icon";
+import { isUsableImageSrc } from "@/lib/media/photo-url";
 
 type CardModel = {
   slug: string;
@@ -117,11 +112,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
       : null;
   if (!model) return null;
 
-  const imageSrc = pickImageSrc(
-    model.coverImageUrl,
-    categoryCover(model.categorySlugs?.[0], model.categoryLabel),
-  );
-  const remoteImage = imageSrc.startsWith("http") || imageSrc.includes("/storage/v1/");
+  const imageSrc = isUsableImageSrc(model.coverImageUrl) ? model.coverImageUrl : null;
   const wa = model.phone
     ? whatsappHref(model.phone, `Hi, I found ${model.name} on ApnaPick`)
     : null;
@@ -142,7 +133,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
       onFocusCapture={onSelect}
     >
       <div className="ap-media-gradient relative min-h-full overflow-hidden">
-        {remoteImage ? (
+        {imageSrc ? (
           <BusinessImage
             src={imageSrc}
             alt=""
@@ -153,12 +144,18 @@ export const BusinessResultCard = memo(function BusinessResultCard({
             className="absolute inset-0 size-full object-cover"
           />
         ) : (
-          <CoverPhoto
-            src={imageSrc}
-            alt=""
-            sizes="(max-width: 639px) 100vw, 140px"
-            priority={priority}
-          />
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2"
+            aria-hidden
+          >
+            <span className="font-display text-primary text-5xl leading-none">
+              {model.name.trim().charAt(0).toUpperCase()}
+            </span>
+            <CategoryIcon
+              slug={model.categorySlugs?.[0] ?? ""}
+              className="text-primary/70 size-4"
+            />
+          </div>
         )}
       </div>
 
@@ -206,11 +203,15 @@ export const BusinessResultCard = memo(function BusinessResultCard({
               {"₹".repeat(model.priceLevel)}
             </span>
           ) : null}
-          <span className="text-foreground inline-flex items-center gap-1">
-            <Star className="fill-accent text-accent size-3.5" aria-hidden />
-            <span>{model.avgRating > 0 ? model.avgRating.toFixed(1) : "New"}</span>
-            <span className="text-muted-foreground">({model.reviewCount})</span>
-          </span>
+          {model.reviewCount > 0 ? (
+            <span className="text-foreground inline-flex items-center gap-1">
+              <Star className="fill-accent text-accent size-3.5" aria-hidden />
+              <span>{model.avgRating.toFixed(1)}</span>
+              <span className="text-muted-foreground">({model.reviewCount})</span>
+            </span>
+          ) : (
+            <span>No reviews yet</span>
+          )}
           {model.suburb ? (
             <span className="inline-flex items-center gap-1">
               <MapPin className="size-3.5" aria-hidden />
@@ -234,7 +235,12 @@ export const BusinessResultCard = memo(function BusinessResultCard({
             </Button>
           ) : null}
           {callHref ? (
-            <Button asChild size="sm" variant={wa ? "outline" : "default"} className="min-h-10 sm:min-h-11">
+            <Button
+              asChild
+              size="sm"
+              variant={wa ? "outline" : "default"}
+              className="min-h-10 sm:min-h-11"
+            >
               <a href={callHref}>
                 <Phone className="size-4" aria-hidden />
                 Call

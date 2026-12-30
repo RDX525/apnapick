@@ -84,16 +84,10 @@ export type ConsumerBusinessProfile = ConsumerBusinessCard & {
 };
 
 export type HomepageContent = {
-  popularSearches: string[];
-  trendingSearches: string[];
+  /** Searches confirmed to return listings, with how many. */
+  searches: { query: string; total: number }[];
   categories: { slug: string; name: string; description: string | null }[];
   areas: { slug: string; name: string; type: string }[];
-  popularItems: {
-    name: string;
-    businessCount: number;
-    href: string;
-    kind?: string;
-    blurb?: string;
-  }[];
-  dataSource: "supabase" | "empty";
+  popularItems: { name: string; href: string; kind?: string; blurb?: string }[];
+  services: { slug: string; name: string; blurb: string; href: string }[];
 };

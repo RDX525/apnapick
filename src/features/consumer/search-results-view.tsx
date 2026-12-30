@@ -480,19 +480,6 @@ export function SearchResultsView({
                 Active offers
               </Link>
             </div>
-            <div className="space-y-2">
-              <Label className="text-muted-foreground text-xs">Understood as</Label>
-              <dl className="text-muted-foreground space-y-1 text-xs">
-                <div className="flex justify-between gap-2">
-                  <dt>Intent</dt>
-                  <dd className="text-foreground">{response.query.intent}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt>Location</dt>
-                  <dd className="text-foreground">{response.query.location.mode}</dd>
-                </div>
-              </dl>
-            </div>
             {activeSelectedId && activeDirectionsUrl ? (
               <Button asChild className="min-h-10 w-full" size="sm">
                 <a href={activeDirectionsUrl} target="_blank" rel="noopener noreferrer">

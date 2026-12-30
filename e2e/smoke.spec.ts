@@ -10,7 +10,9 @@ test("homepage shows ApnaPick brand and search", async ({ page }) => {
 
 test("intent search returns chicken curry matches", async ({ page }) => {
   await page.goto("/search?q=best%20chicken%20curry%20near%20me&radius_m=50000");
-  await expect(page.getByRole("heading", { name: /results for/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /(results for|best matches for)/i }),
+  ).toBeVisible();
   await expect(page.getByText(/showing \d|no matches/i).first()).toBeVisible();
 });
 

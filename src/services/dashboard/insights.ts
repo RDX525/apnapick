@@ -67,7 +67,7 @@ export function buildDashboardInsights(
       id: "catalog",
       tone: "action",
       title: "Publish products or services people search for.",
-      body: "Intent-first discovery matches on what you actually offer.",
+      body: "Customers find you by what you actually offer.",
       href: "/business/dashboard/products",
       cta: "Add products",
     });
@@ -78,7 +78,7 @@ export function buildDashboardInsights(
       id: "hours",
       tone: "action",
       title: "Set weekly opening hours.",
-      body: "Accurate hours power “open now” filters and trust.",
+      body: "Customers can then see when you are open.",
       href: "/business/dashboard/hours",
       cta: "Edit hours",
     });
@@ -89,7 +89,7 @@ export function buildDashboardInsights(
       id: "verify",
       tone: "action",
       title: "Complete ownership verification.",
-      body: `Status: ${workspace.profile.verificationStatus}. Verified profiles rank with higher trust.`,
+      body: "Verified profiles earn more trust from customers.",
       href: "/business/onboarding",
       cta: "Continue verification",
     });
@@ -133,6 +133,49 @@ export function buildDashboardInsights(
   }
 
   return insights;
+}
+
+export type SetupStep = { id: string; label: string; href: string; done: boolean };
+
+/** What a new listing needs before customers can find and trust it. */
+export function buildSetupSteps(workspace: DashboardWorkspace): SetupStep[] {
+  const { profile } = workspace;
+  const offerings =
+    workspace.products.length +
+    workspace.services.length +
+    workspace.menu.reduce((n, category) => n + category.items.length, 0);
+  const food = ["restaurants", "food-dining", "cafes"].includes(profile.categorySlug);
+  return [
+    {
+      id: "details",
+      label: "Add a description and phone number",
+      href: "/business/dashboard/profile",
+      done: Boolean(profile.description?.trim() && profile.phone?.trim()),
+    },
+    {
+      id: "photos",
+      label: "Upload a cover photo",
+      href: "/business/dashboard/photos",
+      done: workspace.photos.length > 0,
+    },
+    {
+      id: "hours",
+      label: "Set your opening hours",
+      href: "/business/dashboard/hours",
+      done: workspace.hours.some((day) => !day.isClosed),
+    },
+    {
+      id: "offerings",
+      label: food ? "Add your menu with prices" : "Add what you sell with prices",
+      href: food ? "/business/dashboard/menu" : "/business/dashboard/products",
+      done: offerings > 0,
+    },
+  ];
+}
+
+/** True once customers have seen or acted on the listing in this period. */
+export function hasActivity(metrics: DashboardWorkspace["metrics"]): boolean {
+  return Object.values(metrics).some((value) => typeof value === "number" && value > 0);
 }
 
 export function reorderById<T extends { id: string; sortOrder: number }>(

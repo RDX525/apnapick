@@ -43,8 +43,11 @@ export function AreaSelect({
   variant = "default",
   className,
 }: AreaSelectProps) {
+  // Unset until a place is known, so "Use my location" is always selectable.
+  const unset = isCurrentLocationValue(value) && !locating && !placeLabel?.trim();
+
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select value={unset ? "" : value} onValueChange={onChange}>
       <SelectTrigger
         id={id}
         size="default"
@@ -56,12 +59,12 @@ export function AreaSelect({
         )}
       >
         <MapPin className="text-sea size-3.5" aria-hidden />
-        <SelectValue placeholder={CURRENT_LOCATION_LABEL}>
-          {areaLabel(value, locating, placeLabel)}
+        <SelectValue placeholder="Choose area">
+          {unset ? "Choose area" : areaLabel(value, locating, placeLabel)}
         </SelectValue>
       </SelectTrigger>
       <SelectContent position="popper" align="end">
-        <SelectItem value={CURRENT_LOCATION_VALUE}>{CURRENT_LOCATION_LABEL}</SelectItem>
+        <SelectItem value={CURRENT_LOCATION_VALUE}>Use my location</SelectItem>
         {DISCOVERY_AREA_SLUGS.map((slug) => (
           <SelectItem key={slug} value={slug}>
             {AREA_CENTROIDS[slug]?.label ?? slug}
