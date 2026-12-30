@@ -4,10 +4,18 @@ import { navigateAfterAuth, resolveOwnerHome } from "@/features/auth/auth-redire
 describe("resolveOwnerHome", () => {
   it("sends admins to the admin console by default", () => {
     expect(
-      resolveOwnerHome({ requestedNext: null, roles: ["USER", "ADMIN"], hasListing: true }),
+      resolveOwnerHome({
+        requestedNext: null,
+        roles: ["USER", "ADMIN"],
+        hasListing: true,
+      }),
     ).toBe("/admin");
     expect(
-      resolveOwnerHome({ requestedNext: null, roles: ["SUPER_ADMIN"], hasListing: false }),
+      resolveOwnerHome({
+        requestedNext: null,
+        roles: ["SUPER_ADMIN"],
+        hasListing: false,
+      }),
     ).toBe("/admin");
   });
 
@@ -38,6 +46,16 @@ describe("resolveOwnerHome", () => {
         hasListing: false,
       }),
     ).toBe("/business/onboarding");
+  });
+
+  it("returns reviewers to the business page they came from", () => {
+    expect(
+      resolveOwnerHome({
+        requestedNext: "/b/spice-route-kitchen",
+        roles: ["USER"],
+        hasListing: false,
+      }),
+    ).toBe("/b/spice-route-kitchen");
   });
 });
 

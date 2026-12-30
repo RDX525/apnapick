@@ -19,7 +19,7 @@ import {
 } from "@/repositories/consumer/business-repository";
 import { groupByNeighbourhood, keepLive } from "@/services/consumer/homepage-content";
 import { createSearchEngine } from "@/services/search/get-search-service";
-import type { SearchAnalyticsService } from "@/services/search/search-analytics-service";
+import { silentSearchAnalytics } from "@/services/search/silent-search-analytics";
 import { SearchService } from "@/services/search/search-service";
 import { resolveSeoHub } from "@/services/seo/hub-service";
 
@@ -49,13 +49,8 @@ const EMPTY_CONTENT: HomepageContent = {
   services: [],
 };
 
-/** Checks run by us, so they must not show up in customer search analytics. */
-const silentAnalytics = {
-  record: async () => undefined,
-} as unknown as SearchAnalyticsService;
-
 async function loadHomepageContent(): Promise<HomepageContent> {
-  const search = new SearchService(createSearchEngine(), silentAnalytics);
+  const search = new SearchService(createSearchEngine(), silentSearchAnalytics);
   const { position } = defaultDiscoveryLocation();
   const radiusM = Number(process.env.SEARCH_DEFAULT_RADIUS_M ?? 12000);
 
@@ -110,7 +105,7 @@ async function loadHomepageContent(): Promise<HomepageContent> {
 
 const loadCachedHomepageContent = unstable_cache(
   loadHomepageContent,
-  ["homepage-content-v9"],
+  ["homepage-content-v10"],
   {
     revalidate: HOMEPAGE_REVALIDATE_SECONDS,
     tags: ["homepage", "published-businesses"],

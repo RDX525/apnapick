@@ -26,6 +26,7 @@ import type {
   ClaimAdminAction,
   UserAdminAction,
 } from "@/domain/admin/types";
+import type { ReviewModerationAction } from "@/domain/reviews/types";
 
 type AdminContextValue = {
   workspace: AdminWorkspace;
@@ -33,6 +34,7 @@ type AdminContextValue = {
   saving: boolean;
   actionError: string | null;
   pendingActions: ReadonlySet<string>;
+  lastSyncedAt: number | null;
   clearActionError: () => void;
   runClaimAction: (
     claimId: string,
@@ -49,6 +51,11 @@ type AdminContextValue = {
     id: string,
     kind: "product" | "service" | "photo" | "description" | "review",
     status: "visible" | "hidden" | "flagged" | "deleted",
+  ) => Promise<void>;
+  moderateReview: (
+    id: string,
+    action: ReviewModerationAction,
+    note?: string,
   ) => Promise<void>;
   resolveReport: (
     id: string,
@@ -105,6 +112,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [pendingActions, setPendingActions] = useState<Set<string>>(() => new Set());
   const [actionError, setActionError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const saving = pendingActions.size > 0;
   const pendingActionsRef = useRef(pendingActions);
   useEffect(() => {
@@ -136,6 +144,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         if (!response.ok) throw new Error(body.error ?? "Could not load approval queues");
         if (cancelled) return;
         setActionError(null);
+        setLastSyncedAt(Date.now());
         const stale =
           pendingActionsRef.current.size > 0 || epochAtStart !== mutationEpochRef.current;
         const payloadKey = workspacePayloadKey(body);
@@ -341,6 +350,64 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     [runTracked],
   );
 
+  const moderateReview = useCallback(
+    async (id: string, action: ReviewModerationAction, note?: string) => {
+      await runTracked(`review:${id}:${action}`, async () => {
+        const res = await fetch(`/api/reviews/${id}/moderate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, note }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data.error ?? "Review moderation failed");
+        }
+
+        setWorkspace((prev) => {
+          const nextStatus =
+            action === "approve"
+              ? ("visible" as const)
+              : action === "reject"
+                ? ("hidden" as const)
+                : ("flagged" as const);
+          let next: AdminWorkspace = {
+            ...prev,
+            content: prev.content.map((c) =>
+              c.id === id
+                ? {
+                    ...c,
+                    status: nextStatus,
+                    verificationRequested: action === "request_verification",
+                    moderationFlags:
+                      action === "request_verification"
+                        ? [
+                            ...new Set([
+                              ...(c.moderationFlags ?? []),
+                              "Verification requested",
+                            ]),
+                          ]
+                        : action === "approve"
+                          ? []
+                          : c.moderationFlags,
+                  }
+                : c,
+            ),
+          };
+          next = appendLocalAudit(next, {
+            id: crypto.randomUUID(),
+            action: `review_${action}`,
+            entityType: "review",
+            entityId: id,
+            actorEmail: null,
+            createdAt: new Date().toISOString(),
+          });
+          return next;
+        });
+      });
+    },
+    [runTracked],
+  );
+
   const resolveReport = useCallback(
     async (id: string, status: "RESOLVED" | "DISMISSED" | "IN_REVIEW") => {
       await runTracked(`report:${id}:${status}`, async () => {
@@ -443,11 +510,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       saving,
       actionError,
       pendingActions,
+      lastSyncedAt,
       clearActionError: () => setActionError(null),
       runClaimAction,
       runBusinessAction,
       runUserAction,
       moderateContent,
+      moderateReview,
       resolveReport,
       toggleCategory,
       toggleSeoIndex,
@@ -458,10 +527,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       saving,
       actionError,
       pendingActions,
+      lastSyncedAt,
       runClaimAction,
       runBusinessAction,
       runUserAction,
       moderateContent,
+      moderateReview,
       resolveReport,
       toggleCategory,
       toggleSeoIndex,

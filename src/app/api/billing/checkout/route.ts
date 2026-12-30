@@ -4,7 +4,10 @@ import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
 import { getSessionUser } from "@/lib/auth/session";
 import { createServerSupabaseClient } from "@/lib/db/supabase-server";
-import { createCheckoutForBusiness, assertPaidBillingEnabled } from "@/services/billing/checkout-service";
+import {
+  createCheckoutForBusiness,
+  assertPaidBillingEnabled,
+} from "@/services/billing/checkout-service";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { hasSupabaseConfig } from "@/config/env";
 
@@ -12,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
   businessId: z.string().uuid(),
-  planCode: z.enum(["premium", "business"]),
+  planCode: z.enum(["business", "premium"]),
 });
 
 /**

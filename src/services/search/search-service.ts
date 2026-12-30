@@ -23,7 +23,10 @@ import { SearchAnalyticsService } from "@/services/search/search-analytics-servi
 export class SearchService {
   constructor(
     private readonly engine: SearchEngine,
-    private readonly analytics = new SearchAnalyticsService(),
+    private readonly analytics: Pick<
+      SearchAnalyticsService,
+      "record"
+    > = new SearchAnalyticsService(),
     private readonly ranking = rankingService,
   ) {}
 
@@ -91,7 +94,7 @@ export class SearchService {
     const latencyMs = Date.now() - started;
     const coarse = geoSearchService.coarsenForAnalytics(location);
 
-    void this.analytics.record({
+    const { searchEventId } = await this.analytics.record({
       query: parsed,
       resultCount: ranked.length,
       latencyMs,
@@ -100,6 +103,7 @@ export class SearchService {
       sort: request.sort ?? "recommended",
       sessionId: request.sessionId,
       radiusM: coarse.radiusM,
+      impressionBusinessIds: pageResults.map((r) => r.businessId),
     });
 
     return {
@@ -111,7 +115,7 @@ export class SearchService {
       page,
       pageSize,
       latencyMs,
-      searchEventId: null,
+      searchEventId,
     };
   }
 }

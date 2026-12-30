@@ -89,6 +89,7 @@ export type OwnerListingSnapshot = {
     directions: number;
     leads: number;
     favorites: number;
+    websiteVisits: number;
   };
 };
 
@@ -100,9 +101,7 @@ const DASHBOARD_STATUSES = new Set<DashboardProfile["status"]>([
   "SUSPENDED",
 ]);
 
-export function dashboardStatusFromBusiness(
-  status: string,
-): DashboardProfile["status"] {
+export function dashboardStatusFromBusiness(status: string): DashboardProfile["status"] {
   if (DASHBOARD_STATUSES.has(status as DashboardProfile["status"])) {
     return status as DashboardProfile["status"];
   }
@@ -197,7 +196,7 @@ export function workspaceFromOwnerListing(
       searchAppearances: snapshot.metrics.searchImpressions,
       clicks: snapshot.metrics.clicks,
       calls: snapshot.metrics.calls,
-      websiteVisits: 0,
+      websiteVisits: snapshot.metrics.websiteVisits,
       directions: snapshot.metrics.directions,
       enquiries: snapshot.metrics.leads,
       saves: snapshot.metrics.favorites,

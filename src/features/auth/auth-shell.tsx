@@ -9,14 +9,18 @@ export function AuthShell({
   title,
   description,
   journeyStep,
+  variant = "owner",
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   journeyStep?: "account" | "list" | "dashboard";
+  variant?: "owner" | "reviewer";
   children: ReactNode;
 }) {
+  const isReviewer = variant === "reviewer";
+
   return (
     <main className="grid w-full flex-1 lg:grid-cols-2">
       <section className="ap-brand-panel relative hidden overflow-hidden lg:block">
@@ -25,12 +29,14 @@ export function AuthShell({
             ApnaPick
           </Link>
           <h2 className="font-display max-w-[15ch] text-5xl leading-[1.04] text-balance xl:text-6xl">
-            Be found for what you do best.
+            {isReviewer
+              ? "Share what it was really like."
+              : "Be found for what you do best."}
           </h2>
         </div>
         <div className="absolute inset-x-0 bottom-0 h-1/2">
           <CoverPhoto
-            src={MEDIA.loginAtmosphere}
+            src={isReviewer ? MEDIA.pavBhaji : MEDIA.loginAtmosphere}
             alt=""
             sizes="50vw"
             quality={80}
@@ -52,7 +58,9 @@ export function AuthShell({
             {title}
           </h1>
           <p className="text-muted-foreground mt-3 leading-relaxed">{description}</p>
-          {journeyStep ? <OwnerJourneySteps current={journeyStep} /> : null}
+          {!isReviewer && journeyStep ? (
+            <OwnerJourneySteps current={journeyStep} />
+          ) : null}
           {children}
         </div>
       </section>

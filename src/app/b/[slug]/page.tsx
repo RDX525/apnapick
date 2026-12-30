@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
-import { Globe, MapPin, Navigation, Phone } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ClaimedBadge, VerifiedBadge } from "@/components/trust/verified-badge";
 import { RatingStars } from "@/components/trust/rating-summary";
 import { BusinessReviewsSection } from "@/features/reviews/business-reviews-section";
 import { BusinessOwnerPanel } from "@/features/consumer/business-owner-panel";
+import {
+  BusinessProfileActions,
+  BusinessProfileViewBeacon,
+} from "@/features/consumer/business-profile-actions";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import {
   breadcrumbListJsonLd,
@@ -147,16 +150,10 @@ export default async function BusinessProfilePage({ params }: Props) {
     ),
   ];
 
-  const mapsQuery = encodeURIComponent(
-    [business.name, business.addressLine1, business.suburb, business.city, "Pune"]
-      .filter(Boolean)
-      .join(", "),
-  );
   const todayName = new Intl.DateTimeFormat("en-IN", {
     weekday: "long",
     timeZone: "Asia/Kolkata",
   }).format(new Date());
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`;
   const { kind, description } = describeListing(
     business.description,
     business.categoryLabel,
@@ -169,15 +166,6 @@ export default async function BusinessProfilePage({ params }: Props) {
   ]
     .filter(Boolean)
     .join(", ");
-  const website = business.website ? (
-    <Button asChild size="lg" variant="outline">
-      <a href={business.website} target="_blank" rel="noopener noreferrer">
-        <Globe className="size-4" aria-hidden />
-        Website
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
-    </Button>
-  ) : null;
   const hasProducts = business.products.length > 0;
   const hasServices = business.services.length > 0;
   const hasMenu = business.menu.length > 0;
@@ -192,6 +180,7 @@ export default async function BusinessProfilePage({ params }: Props) {
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-28 sm:px-6 lg:pb-16">
+      <BusinessProfileViewBeacon businessId={business.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(jsonLd)} />
 
       <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -264,25 +253,14 @@ export default async function BusinessProfilePage({ params }: Props) {
           {description ? (
             <p className="mt-5 max-w-prose text-lg leading-relaxed">{description}</p>
           ) : null}
-          <div className="mt-8 hidden flex-wrap gap-3 lg:flex">
-            {business.phone ? (
-              <Button asChild size="lg">
-                <a href={`tel:${business.phone}`}>
-                  <Phone className="size-4" aria-hidden />
-                  Call {business.phone}
-                </a>
-              </Button>
-            ) : null}
-            <Button asChild size="lg" variant={business.phone ? "outline" : "default"}>
-              <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
-                <Navigation className="size-4" aria-hidden />
-                Directions
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </Button>
-            {website}
-          </div>
-          <div className="mt-6 empty:hidden lg:hidden">{website}</div>
+          <BusinessProfileActions
+            businessId={business.id}
+            businessName={business.name}
+            phone={business.phone}
+            website={business.website}
+            suburb={business.suburb}
+            city={business.city}
+          />
         </div>
         <div>
           {business.lat != null && business.lng != null ? (
@@ -502,27 +480,15 @@ export default async function BusinessProfilePage({ params }: Props) {
         </aside>
       </div>
 
-      <div className="bg-background border-border fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t p-3 [padding-right:max(0.75rem,env(safe-area-inset-right))] [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))] [padding-left:max(0.75rem,env(safe-area-inset-left))] lg:hidden">
-        {business.phone ? (
-          <Button asChild className="min-h-11 flex-1">
-            <a href={`tel:${business.phone}`}>
-              <Phone className="size-4" aria-hidden />
-              Call
-            </a>
-          </Button>
-        ) : null}
-        <Button
-          asChild
-          variant={business.phone ? "outline" : "default"}
-          className="min-h-11 flex-1"
-        >
-          <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
-            <Navigation className="size-4" aria-hidden />
-            Directions
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </Button>
-      </div>
+      <BusinessProfileActions
+        businessId={business.id}
+        businessName={business.name}
+        phone={business.phone}
+        website={business.website}
+        suburb={business.suburb}
+        city={business.city}
+        mobileBar
+      />
     </main>
   );
 }

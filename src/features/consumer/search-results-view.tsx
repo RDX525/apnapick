@@ -544,6 +544,8 @@ export function SearchResultsView({
                   result={result}
                   priority={index === 0}
                   number={index + 1}
+                  searchEventId={response.searchEventId}
+                  queryNormalized={response.query.normalized}
                 />
               </div>
             ))

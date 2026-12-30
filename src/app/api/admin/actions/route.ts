@@ -8,10 +8,7 @@ import { createServerSupabaseClient } from "@/lib/db/supabase-server";
 import { createAdminDataClient } from "@/lib/db/supabase-admin";
 import { hasSupabaseConfig } from "@/config/env";
 import { publicMutationMessage } from "@/lib/errors/public-message";
-import {
-  BUSINESS_PHOTOS_BUCKET,
-  photoStorageObjectKey,
-} from "@/lib/media/photo-storage";
+import { BUSINESS_PHOTOS_BUCKET, photoStorageObjectKey } from "@/lib/media/photo-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -202,7 +199,7 @@ export async function POST(request: NextRequest) {
               ? "PUBLISHED"
               : body.status === "flagged"
                 ? "PENDING"
-                : "HIDDEN";
+                : "REJECTED";
           const result = await adminSupabase
             .from("reviews")
             .update({ status: reviewStatus })
@@ -255,9 +252,7 @@ export async function POST(request: NextRequest) {
               });
             }
             if (!mutationError && existing.data) {
-              const objectKey = photoStorageObjectKey(
-                String(existing.data.storage_path),
-              );
+              const objectKey = photoStorageObjectKey(String(existing.data.storage_path));
               if (objectKey) {
                 await adminSupabase.storage
                   .from(BUSINESS_PHOTOS_BUCKET)

@@ -83,7 +83,10 @@ export default async function HomePage() {
       </section>
 
       <section
-        className="relative mx-auto -mt-20 max-w-7xl sm:-mt-28 sm:px-6"
+        className={cn(
+          "relative mx-auto -mt-20 max-w-7xl sm:-mt-28 sm:px-6",
+          content.neighbourhoods.length === 0 && "pb-16 sm:pb-24",
+        )}
         aria-label="Popular choices"
       >
         <ul className="ap-snap-row px-4 sm:px-0 md:grid-cols-6">

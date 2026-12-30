@@ -23,12 +23,13 @@ type QueueConfig<T> = {
   filterValue?: (item: T) => string;
   sorters: Record<string, (a: T, b: T) => number>;
   defaultSort: string;
+  defaultFilter?: string;
   pageSize?: number;
 };
 
 export function useOperationalQueue<T>(items: readonly T[], config: QueueConfig<T>) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(config.defaultFilter ?? "all");
   const [sort, setSort] = useState(config.defaultSort);
   const [page, setPage] = useState(1);
   const pageSize = config.pageSize ?? 8;
@@ -77,7 +78,7 @@ export function useOperationalQueue<T>(items: readonly T[], config: QueueConfig<
     totalCount: items.length,
     reset: () => {
       setQuery("");
-      setFilter("all");
+      setFilter(config.defaultFilter ?? "all");
       setSort(config.defaultSort);
       setPage(1);
     },
@@ -93,10 +94,12 @@ type QueueControlsProps = {
   sort: string;
   onSortChange: (value: string) => void;
   filterOptions?: readonly QueueOption[];
+  filterLabel?: string;
   sortOptions: readonly QueueOption[];
   filteredCount: number;
   totalCount: number;
   resultLabel: string;
+  resultLabelPlural?: string;
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
@@ -113,10 +116,12 @@ export function QueueControls({
   sort,
   onSortChange,
   filterOptions = [],
+  filterLabel = "Status",
   sortOptions,
   filteredCount,
   totalCount,
   resultLabel,
+  resultLabelPlural,
   page,
   pageCount,
   onPageChange,
@@ -124,7 +129,8 @@ export function QueueControls({
   searchPlaceholder = "Search queue",
 }: QueueControlsProps) {
   const hasFilters = Boolean(query || filter !== "all");
-  const resultWord = filteredCount === 1 ? resultLabel : `${resultLabel}s`;
+  const resultWord =
+    filteredCount === 1 ? resultLabel : (resultLabelPlural ?? `${resultLabel}s`);
 
   return (
     <div className="ap-surface space-y-3 rounded-2xl p-4">
@@ -148,13 +154,13 @@ export function QueueControls({
         </div>
         {filterOptions.length ? (
           <div className="space-y-1.5">
-            <Label htmlFor={`${id}-filter`}>Status</Label>
+            <Label htmlFor={`${id}-filter`}>{filterLabel}</Label>
             <Select value={filter} onValueChange={onFilterChange}>
               <SelectTrigger id={`${id}-filter`} className="w-full md:w-44">
-                <SelectValue placeholder="All statuses" />
+                <SelectValue placeholder="All" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="all">All</SelectItem>
                 {filterOptions.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}

@@ -1,3 +1,5 @@
+"use client";
+
 import { memo } from "react";
 import Link from "next/link";
 import { MessageCircle, Navigation, Phone, Star } from "lucide-react";
@@ -7,6 +9,7 @@ import { VerifiedBadge, ClaimedBadge } from "@/components/trust/verified-badge";
 import { formatDistance } from "@/lib/geo/distance";
 import { formatInrFromCents } from "@/lib/money/inr";
 import { mapsSearchDirectionsUrl, telHref, whatsappHref } from "@/lib/contact/phone";
+import { trackBusinessAction } from "@/lib/search/track-business-action";
 import { cn } from "@/lib/utils";
 import type { RankedSearchResult } from "@/domain/search/types";
 import type { ConsumerBusinessCard } from "@/domain/consumer/types";
@@ -16,6 +19,7 @@ import { describeListing } from "@/lib/business/listing-kind";
 import { isUsableImageSrc } from "@/lib/media/photo-url";
 
 type CardModel = {
+  businessId: string;
   slug: string;
   name: string;
   description?: string | null;
@@ -38,6 +42,7 @@ type CardModel = {
 
 function fromSearchResult(result: RankedSearchResult): CardModel {
   return {
+    businessId: result.businessId,
     slug: result.slug,
     name: result.name,
     description: result.description,
@@ -61,6 +66,7 @@ function fromSearchResult(result: RankedSearchResult): CardModel {
 
 function fromConsumerCard(card: ConsumerBusinessCard): CardModel {
   return {
+    businessId: card.id,
     slug: card.slug,
     name: card.name,
     description: card.description,
@@ -98,6 +104,8 @@ type Props = {
   number?: number;
   selected?: boolean;
   onSelect?: () => void;
+  searchEventId?: string | null;
+  queryNormalized?: string | null;
 };
 
 export const BusinessResultCard = memo(function BusinessResultCard({
@@ -108,6 +116,8 @@ export const BusinessResultCard = memo(function BusinessResultCard({
   number,
   selected,
   onSelect,
+  searchEventId,
+  queryNormalized,
 }: Props) {
   const model = result
     ? fromSearchResult(result)
@@ -115,6 +125,17 @@ export const BusinessResultCard = memo(function BusinessResultCard({
       ? fromConsumerCard(business)
       : null;
   if (!model) return null;
+
+  const track = (
+    action: "click" | "call" | "directions" | "website" | "save" | "share" | "view",
+  ) => {
+    trackBusinessAction({
+      businessId: model.businessId,
+      action,
+      searchEventId,
+      queryNormalized,
+    });
+  };
 
   const imageSrc = isUsableImageSrc(model.coverImageUrl) ? model.coverImageUrl : null;
   const wa = model.phone
@@ -171,6 +192,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
           <h2 className="font-display text-ink text-xl leading-snug">
             <Link
               href={`/b/${model.slug}`}
+              onClick={() => track("click")}
               className="focus-visible:after:ring-ring outline-none after:absolute after:inset-0 after:rounded-md hover:underline hover:underline-offset-4 focus-visible:after:ring-2"
             >
               {model.name}
@@ -226,6 +248,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
               rel="noopener noreferrer"
               title="WhatsApp"
               aria-label={`WhatsApp ${model.name}`}
+              onClick={() => track("call")}
             >
               <MessageCircle className="size-4" aria-hidden />
             </a>
@@ -233,7 +256,12 @@ export const BusinessResultCard = memo(function BusinessResultCard({
         ) : null}
         {callHref ? (
           <Button asChild size="icon-lg" variant="outline">
-            <a href={callHref} title="Call" aria-label={`Call ${model.name}`}>
+            <a
+              href={callHref}
+              title="Call"
+              aria-label={`Call ${model.name}`}
+              onClick={() => track("call")}
+            >
               <Phone className="size-4" aria-hidden />
             </a>
           </Button>
@@ -245,6 +273,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
             rel="noopener noreferrer"
             title="Directions"
             aria-label={`Directions to ${model.name}`}
+            onClick={() => track("directions")}
           >
             <Navigation className="size-4" aria-hidden />
           </a>
