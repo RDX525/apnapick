@@ -19,7 +19,7 @@ export function BusinessLocationMap({
         center={position}
         markers={[{ id, position, label: name }]}
         mapsEnabled
-        className="aspect-[16/10] min-h-[260px]"
+        className="h-64 min-h-0 lg:h-80"
       />
     </div>
   );

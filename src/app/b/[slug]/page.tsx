@@ -1,3 +1,5 @@
+import { OpeningHoursList } from "@/features/consumer/opening-hours-list";
+import { publishedListingParams } from "@/lib/cache/static-listing-params";
 import { CoverPhoto } from "@/components/media/cover-photo";
 import { listingCover } from "@/config/visual-media";
 import { notFound } from "next/navigation";
@@ -36,15 +38,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 120;
 
-const DAY_LABELS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+export function generateStaticParams() {
+  return publishedListingParams();
+}
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
@@ -152,10 +148,6 @@ export default async function BusinessProfilePage({ params }: Props) {
     ),
   ];
 
-  const todayName = new Intl.DateTimeFormat("en-IN", {
-    weekday: "long",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
   const { kind, description } = describeListing(
     business.description,
     business.categoryLabel,
@@ -221,7 +213,6 @@ export default async function BusinessProfilePage({ params }: Props) {
           <CoverPhoto
             src={listingCover(kind, business.categorySlugs?.[0])}
             sizes="(max-width: 1343px) 100vw, 1344px"
-            quality={82}
             priority
             className="object-[50%_55%]"
           />
@@ -231,7 +222,7 @@ export default async function BusinessProfilePage({ params }: Props) {
         </div>
       )}
 
-      <header className="border-border grid gap-8 border-b pb-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+      <header className="border-border grid grid-cols-1 gap-8 border-b pb-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <div>
           <h1 className="font-display text-ink text-[2.75rem] leading-none text-balance sm:text-7xl">
             {business.name}
@@ -246,7 +237,7 @@ export default async function BusinessProfilePage({ params }: Props) {
                 </span>
               </span>
             ) : null}
-            <span>
+            <span className="basis-full text-base sm:basis-auto sm:text-lg">
               {[kind, [business.suburb, business.city].filter(Boolean).join(", ")]
                 .filter(Boolean)
                 .join(" · ")}
@@ -457,37 +448,7 @@ export default async function BusinessProfilePage({ params }: Props) {
                 Hours not listed yet.{business.phone ? " Call ahead to check." : null}
               </p>
             ) : (
-              <ul className="mt-3 space-y-2">
-                {business.hours
-                  .slice()
-                  .sort((a, b) => a.dayOfWeek - b.dayOfWeek)
-                  .map((h) => (
-                    <li
-                      key={h.dayOfWeek}
-                      className={
-                        DAY_LABELS[h.dayOfWeek] === todayName
-                          ? "bg-secondary -mx-2 flex justify-between gap-3 rounded-lg px-2 py-1 font-medium"
-                          : "flex justify-between gap-3"
-                      }
-                    >
-                      <span
-                        className={
-                          DAY_LABELS[h.dayOfWeek] === todayName
-                            ? "text-foreground"
-                            : "text-muted-foreground"
-                        }
-                      >
-                        {DAY_LABELS[h.dayOfWeek]}
-                        {DAY_LABELS[h.dayOfWeek] === todayName ? " · Today" : ""}
-                      </span>
-                      <span>
-                        {h.isClosed
-                          ? "Closed"
-                          : `${h.opensAt?.slice(0, 5) ?? "—"} – ${h.closesAt?.slice(0, 5) ?? "—"}`}
-                      </span>
-                    </li>
-                  ))}
-              </ul>
+              <OpeningHoursList hours={business.hours} />
             )}
           </div>
 

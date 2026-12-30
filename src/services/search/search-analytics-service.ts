@@ -6,6 +6,7 @@ import type {
 } from "@/domain/search/types";
 import { createLogger } from "@/lib/logging/logger";
 import { createHash } from "node:crypto";
+import { afterResponse } from "@/lib/server/after-response";
 
 const log = createLogger({ module: "search-analytics" });
 
@@ -116,15 +117,17 @@ export class SearchAnalyticsService {
 
       const ids = (event.impressionBusinessIds ?? []).filter(Boolean);
       if (ids.length > 0) {
-        const { error: impressionError } = await supabase.rpc(
-          "bump_search_impressions",
-          { p_business_ids: ids },
-        );
-        if (impressionError) {
-          log.warn("search_impressions_failed", {
-            message: impressionError.message,
-          });
-        }
+        await afterResponse(async () => {
+          const { error: impressionError } = await supabase.rpc(
+            "bump_search_impressions",
+            { p_business_ids: ids },
+          );
+          if (impressionError) {
+            log.warn("search_impressions_failed", {
+              message: impressionError.message,
+            });
+          }
+        });
       }
 
       return { searchEventId: (eventId as string | null) ?? null };

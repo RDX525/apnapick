@@ -29,7 +29,6 @@ export function AuthShell({
             src={isReviewer ? MEDIA.pavBhaji : MEDIA.loginAtmosphere}
             alt=""
             sizes="50vw"
-            quality={85}
             priority
           />
           <div className="absolute inset-0 bg-linear-to-t from-[#061411]/95 via-[#061411]/35 to-[#061411]/65" />

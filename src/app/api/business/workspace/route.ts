@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
@@ -21,8 +22,7 @@ export const dynamic = "force-dynamic";
 
 const log = createLogger({ module: "owner-workspace" });
 
-const BUSINESS_ID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BUSINESS_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Load the signed-in owner's listing into the dashboard workspace.
@@ -62,7 +62,7 @@ export async function GET() {
  * Persist dashboard workspace snapshot for authenticated owners.
  * Anonymous clients keep localStorage only.
  */
-export async function PUT(request: NextRequest) {
+async function handlePut(request: NextRequest) {
   try {
     const user = await getSessionUser();
     const body = (await request.json()) as {
@@ -186,3 +186,5 @@ export async function PUT(request: NextRequest) {
     return jsonError(error);
   }
 }
+
+export const PUT = refreshListingsAfter(handlePut);

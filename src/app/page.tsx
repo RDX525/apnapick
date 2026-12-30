@@ -68,8 +68,7 @@ export default async function HomePage() {
             <CoverPhoto
               src={MEDIA.misalPav}
               alt=""
-              sizes="(max-width: 1023px) 178vh, 74vw"
-              quality={85}
+              sizes="(max-width: 1023px) 540px, 74vw"
               priority
               className="ap-hero-photo object-[60%_50%]"
             />
@@ -137,7 +136,6 @@ export default async function HomePage() {
                       ? "(max-width: 1023px) 100vw, 50vw"
                       : "(max-width: 1023px) 50vw, 25vw"
                   }
-                  quality={82}
                   className="transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <span className="absolute inset-x-0 bottom-0 z-10 p-4 text-white sm:p-6">
@@ -217,13 +215,7 @@ export default async function HomePage() {
         aria-labelledby="biz-cta"
       >
         <div className="absolute inset-0 -z-10">
-          <CoverPhoto
-            src={MEDIA.loginAtmosphere}
-            alt=""
-            sizes="100vw"
-            quality={82}
-            loading="lazy"
-          />
+          <CoverPhoto src={MEDIA.loginAtmosphere} alt="" sizes="100vw" loading="lazy" />
           <div className="absolute inset-0 bg-linear-to-t from-[#061411] via-[#061411]/80 to-[#061411]/45 lg:bg-linear-to-r lg:from-[#061411]/95 lg:via-[#061411]/70 lg:to-[#061411]/10" />
         </div>
         <div className="mx-auto max-w-[84rem] px-4 pt-48 pb-16 sm:px-6 lg:py-40">

@@ -25,6 +25,10 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 120;
 
+export function generateStaticParams() {
+  return [{ slug: "pune" }, ...DEFAULT_AREAS.map(({ slug }) => ({ slug }))];
+}
+
 function isLiveAreaPageSlug(slug: string) {
   return slug === "pune" || DEFAULT_AREAS.some((area) => area.slug === slug);
 }

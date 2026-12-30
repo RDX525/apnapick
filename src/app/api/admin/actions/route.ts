@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { AppError } from "@/lib/errors/app-error";
@@ -53,7 +54,7 @@ const schema = z.discriminatedUnion("type", [
   }),
 ]);
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     // Server-side only — never trust client role claims
     const permission =
@@ -393,3 +394,5 @@ export async function POST(request: NextRequest) {
     return jsonError(error);
   }
 }
+
+export const POST = refreshListingsAfter(handlePost);

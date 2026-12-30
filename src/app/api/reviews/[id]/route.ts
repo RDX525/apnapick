@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
@@ -20,7 +21,7 @@ function clientMeta(request: NextRequest) {
   };
 }
 
-export async function PATCH(request: NextRequest, ctx: Ctx) {
+async function handlePatch(request: NextRequest, ctx: Ctx) {
   try {
     const { id } = await ctx.params;
     const user = await getSessionUser();
@@ -71,7 +72,7 @@ export async function PATCH(request: NextRequest, ctx: Ctx) {
   }
 }
 
-export async function DELETE(request: NextRequest, ctx: Ctx) {
+async function handleDelete(request: NextRequest, ctx: Ctx) {
   try {
     const { id } = await ctx.params;
     const user = await getSessionUser();
@@ -106,3 +107,6 @@ export async function DELETE(request: NextRequest, ctx: Ctx) {
     return jsonError(error);
   }
 }
+
+export const PATCH = refreshListingsAfter(handlePatch);
+export const DELETE = refreshListingsAfter(handleDelete);

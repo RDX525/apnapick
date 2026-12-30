@@ -39,8 +39,11 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/**",
       },
     ],
-    qualities: [75, 78, 80, 82, 85],
-    minimumCacheTTL: 60 * 60 * 24,
+    formats: ["image/avif", "image/webp"],
+    // Source photos are at most 1920px wide.
+    deviceSizes: [640, 828, 1080, 1200, 1920],
+    qualities: [75],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
   experimental: {
     optimizePackageImports: ["radix-ui"],

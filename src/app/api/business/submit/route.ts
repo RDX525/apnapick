@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
@@ -70,7 +71,7 @@ async function ensureOwnerCategoriesExist(existing: string[]): Promise<string[]>
   return (data ?? []).map((row) => String(row.slug));
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!isFeatureEnabled("businessOnboardingEnabled")) {
       throw new AppError({
@@ -122,10 +123,7 @@ export async function POST(request: NextRequest) {
     const categorySlugs = await ensureOwnerCategoriesExist(
       await loadActiveCategorySlugs(supabase),
     );
-    const categorySlug = resolveOnboardingCategorySlug(
-      draft.categorySlug,
-      categorySlugs,
-    );
+    const categorySlug = resolveOnboardingCategorySlug(draft.categorySlug, categorySlugs);
     if (!categorySlug) {
       throw new AppError({
         message: "Choose a valid category, then submit again.",
@@ -196,3 +194,5 @@ export async function POST(request: NextRequest) {
     return jsonError(error);
   }
 }
+
+export const POST = refreshListingsAfter(handlePost);

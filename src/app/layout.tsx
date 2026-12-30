@@ -12,11 +12,10 @@ const geist = Geist({
   display: "swap",
 });
 
-/** Ek Type's Anek; the width axis gives headings their wide, sign-like stance. */
+/** Ek Type's Anek, drawn in India for its many scripts. */
 const anek = Anek_Latin({
   variable: "--font-display",
   subsets: ["latin"],
-  axes: ["wdth"],
   display: "swap",
 });
 

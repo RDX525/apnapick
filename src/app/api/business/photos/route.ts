@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
@@ -19,14 +20,13 @@ export const dynamic = "force-dynamic";
 
 const log = createLogger({ module: "business-photos" });
 
-const BUSINESS_ID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BUSINESS_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Upload a listing photo into the business-photos bucket and insert the
  * photos row immediately so gallery files are not lost if section save fails.
  */
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     const user = await getSessionUser();
     if (!user) {
@@ -192,3 +192,5 @@ export async function POST(request: NextRequest) {
     return jsonError(error);
   }
 }
+
+export const POST = refreshListingsAfter(handlePost);

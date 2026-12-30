@@ -218,7 +218,6 @@
 @layer utilities {
   .font-display {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    font-stretch: 100%;
     font-weight: 550;
     letter-spacing: -0.028em;
   }

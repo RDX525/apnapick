@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function POST(request: NextRequest, ctx: Ctx) {
+async function handlePost(request: NextRequest, ctx: Ctx) {
   try {
     const { id } = await ctx.params;
     const actor = await requireAdminSession("admin:moderate");
@@ -51,3 +52,5 @@ export async function POST(request: NextRequest, ctx: Ctx) {
     return jsonError(error);
   }
 }
+
+export const POST = refreshListingsAfter(handlePost);

@@ -1,3 +1,4 @@
+import { refreshListingsAfter } from "@/lib/cache/refresh-listings";
 import type { NextRequest } from "next/server";
 import { AppError } from "@/lib/errors/app-error";
 import { jsonError, jsonOk } from "@/lib/api/response";
@@ -12,7 +13,7 @@ import { persistBusinessClaim } from "@/services/onboarding/submit-claim";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   try {
     if (!isFeatureEnabled("businessOnboardingEnabled")) {
       throw new AppError({
@@ -136,3 +137,5 @@ export async function POST(request: NextRequest) {
     return jsonError(error);
   }
 }
+
+export const POST = refreshListingsAfter(handlePost);
