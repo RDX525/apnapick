@@ -62,7 +62,9 @@ export function SearchBox({
       onSubmit={onSubmit}
       role="search"
       className={cn(
-        "bg-card border-input focus-within:border-ring focus-within:ring-ring/25 w-full min-w-0 rounded-xl border p-1.5 focus-within:ring-3 sm:p-2",
+        "bg-card border-input focus-within:border-ring focus-within:ring-ring/25 w-full min-w-0 rounded-2xl border p-1.5 focus-within:ring-3 sm:p-2",
+        size === "hero" &&
+          "border-transparent shadow-[0_30px_70px_-20px_rgb(0_0_0/0.65)] sm:p-2.5",
         className,
       )}
     >
@@ -107,7 +109,10 @@ export function SearchBox({
             size="lg"
             disabled={pending}
             aria-label={pending ? "Searching" : "Search"}
-            className="size-11 min-h-11 flex-none p-0 sm:min-w-[7.5rem] sm:px-6"
+            className={cn(
+              "size-11 min-h-11 flex-none p-0 sm:min-w-[7.5rem] sm:px-6",
+              size === "hero" && "ap-button-gold sm:min-h-13 sm:text-base",
+            )}
           >
             <ArrowRight className="size-4 sm:hidden" aria-hidden />
             <span className="hidden sm:inline">{pending ? "Searching…" : "Search"}</span>

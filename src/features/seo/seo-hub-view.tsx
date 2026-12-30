@@ -1,3 +1,5 @@
+import { PhotoBanner } from "@/components/layout/photo-banner";
+import { categoryCover, PLACEHOLDER_PHOTO_NOTE } from "@/config/visual-media";
 import Link from "next/link";
 import { BusinessResultCard } from "@/components/search/business-result-card";
 import { BackLink } from "@/components/navigation/back-link";
@@ -11,7 +13,7 @@ export function SeoHubView({ hub }: { hub: SeoHubPage }) {
   const relatedLinks = hub.relatedLinks.filter((link) => link.path !== hub.path);
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:pb-16">
+    <main className="mx-auto w-full max-w-[84rem] flex-1 px-4 py-6 sm:px-6 sm:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(structured)}
@@ -21,19 +23,19 @@ export function SeoHubView({ hub }: { hub: SeoHubPage }) {
         <BackLink href={hub.breadcrumbs.at(-2)?.path ?? "/"} />
         <Breadcrumbs items={hub.breadcrumbs} />
       </div>
-      <h1 className="font-display text-ink mt-6 max-w-4xl text-4xl leading-[1.05] text-balance sm:text-6xl">
-        {hub.h1}
-      </h1>
-      <p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed">
-        {hub.intro}
-      </p>
+      <PhotoBanner
+        src={categoryCover(hub.categorySlug, hub.facetName ?? hub.categoryName)}
+        title={hub.h1}
+      >
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">{hub.intro}</p>
+      </PhotoBanner>
       {relatedLinks.length > 0 ? (
-        <nav className="mt-4 flex flex-wrap gap-x-6" aria-label="Related pages">
+        <nav className="mt-6 flex flex-wrap gap-2.5" aria-label="Related pages">
           {relatedLinks.map((link) => (
             <Link
               key={link.path}
               href={link.path}
-              className="text-sea inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+              className="bg-secondary hover:bg-foreground/10 inline-flex min-h-11 items-center rounded-xl px-4 font-medium transition-colors"
             >
               {link.label}
             </Link>
@@ -71,7 +73,7 @@ export function SeoHubView({ hub }: { hub: SeoHubPage }) {
         <div
           className={
             hub.businesses.length > 0
-              ? "border-border grid border-t lg:grid-cols-2 lg:gap-x-16"
+              ? "grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
               : undefined
           }
         >
@@ -87,9 +89,19 @@ export function SeoHubView({ hub }: { hub: SeoHubPage }) {
               )}`}
             />
           ) : (
-            hub.businesses.map((b) => <BusinessResultCard key={b.id} business={b} />)
+            hub.businesses.map((b, index) => (
+              <BusinessResultCard
+                key={b.id}
+                business={b}
+                position={index}
+                layout="tile"
+              />
+            ))
           )}
         </div>
+        {hub.businesses.length > 0 ? (
+          <p className="text-muted-foreground mt-12 text-sm">{PLACEHOLDER_PHOTO_NOTE}</p>
+        ) : null}
       </section>
     </main>
   );

@@ -4,10 +4,16 @@ import { SearchBox } from "@/components/search/search-box";
 import { SearchQueryLink } from "@/components/search/search-query-link";
 import { ScrollLink } from "@/components/navigation/scroll-link";
 import { Button } from "@/components/ui/button";
+import { NeighbourhoodExplorer } from "@/features/home/neighbourhood-explorer";
 import { CoverPhoto } from "@/components/media/cover-photo";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getHomepageContent } from "@/services/consumer/homepage-service";
-import { categoryCover, itemCover, MEDIA } from "@/config/visual-media";
+import {
+  categoryCover,
+  itemCover,
+  MEDIA,
+  PLACEHOLDER_PHOTO_NOTE,
+} from "@/config/visual-media";
 import type { HomepageContent } from "@/domain/consumer/types";
 import { cn } from "@/lib/utils";
 
@@ -53,26 +59,43 @@ export default async function HomePage() {
 
   return (
     <main className="flex-1">
-      <section className="ap-brand-panel" aria-labelledby="home-heading">
-        <div className="mx-auto max-w-7xl px-4 pt-12 pb-32 sm:px-6 sm:pt-20 sm:pb-44 lg:pt-24">
+      <section
+        className="bg-night relative isolate -mt-[calc(var(--ap-chrome-top)+var(--ap-header-height)+1px)] flex min-h-[min(46rem,100svh)] flex-col justify-end overflow-hidden text-white sm:min-h-[min(54rem,100svh)] lg:justify-center"
+        aria-labelledby="home-heading"
+      >
+        <div className="absolute inset-0 -z-10">
+          <div className="absolute inset-0 overflow-hidden lg:left-[26%]">
+            <CoverPhoto
+              src={MEDIA.misalPav}
+              alt=""
+              sizes="(max-width: 1023px) 178vh, 74vw"
+              quality={85}
+              priority
+              className="ap-hero-photo object-[60%_50%]"
+            />
+          </div>
+          <div className="absolute inset-0 bg-linear-to-t from-[#061411] via-[#061411]/70 to-transparent lg:bg-linear-to-r lg:from-[#061411] lg:from-27% lg:via-[#061411]/45 lg:via-52% lg:to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-[#061411]/80 to-transparent" />
+        </div>
+        <div className="mx-auto w-full max-w-[84rem] px-4 pt-72 pb-12 sm:px-6 sm:pb-16 lg:py-40">
           <h1
             id="home-heading"
-            className="font-display max-w-[14ch] text-[2.75rem] leading-[1.02] text-balance sm:text-7xl lg:text-[5.5rem]"
+            className="font-display max-w-[11ch] text-[3.25rem] leading-[0.98] text-balance sm:text-7xl lg:text-[6.5rem]"
           >
             What are you looking for?
           </h1>
-          <p className="text-brand-on/80 mt-5 max-w-lg text-lg leading-relaxed sm:text-xl">
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-white/85 sm:mt-7 sm:text-xl">
             Name the dish, the service, or the budget. We’ll show you who has it in Pune.
           </p>
-          <SearchBox className="mt-8 max-w-4xl sm:mt-10" />
+          <SearchBox className="mt-8 max-w-3xl sm:mt-10" />
           {examples.length > 0 ? (
-            <p className="text-brand-on/80 mt-3 flex flex-wrap items-center gap-x-5">
+            <p className="mt-4 flex flex-wrap items-center gap-x-5 text-white/85">
               <span>Try</span>
               {examples.map(({ query }) => (
                 <SearchQueryLink
                   key={query}
                   query={query}
-                  className="text-brand-on decoration-brand-on/40 hover:decoration-brand-on inline-flex min-h-11 items-center underline underline-offset-4"
+                  className="hover:decoration-gold inline-flex min-h-11 items-center text-white underline decoration-white/40 underline-offset-[6px] transition-colors"
                 >
                   {query}
                 </SearchQueryLink>
@@ -83,38 +106,51 @@ export default async function HomePage() {
       </section>
 
       <section
-        className={cn(
-          "relative mx-auto -mt-20 max-w-7xl sm:-mt-28 sm:px-6",
-          content.neighbourhoods.length === 0 && "pb-16 sm:pb-24",
-        )}
-        aria-label="Popular choices"
+        className="mx-auto max-w-[84rem] px-4 pt-16 sm:px-6 sm:pt-24"
+        aria-labelledby="popular-choices"
       >
-        <ul className="ap-snap-row px-4 sm:px-0 md:grid-cols-6">
+        <h2
+          id="popular-choices"
+          className="font-display text-ink max-w-[18ch] text-4xl leading-[1.04] text-balance sm:text-6xl"
+        >
+          Good places, close to home
+        </h2>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:auto-rows-[17.5rem] lg:grid-cols-4">
           {tiles.map((tile, index) => (
             <li
               key={tile.href}
-              className={cn(
-                "w-[68vw] shrink-0 snap-start sm:w-[42vw] md:w-auto",
-                index < 2 ? "md:col-span-3" : "md:col-span-2",
-              )}
+              className={
+                index === 0
+                  ? "col-span-2 h-80 sm:h-96 lg:row-span-2 lg:h-auto"
+                  : "h-52 sm:h-64 lg:h-auto"
+              }
             >
-              <ScrollLink href={tile.href} className="group block">
-                <span className="relative block h-64 overflow-hidden rounded-xl sm:h-80">
-                  <CoverPhoto
-                    src={tile.image}
-                    alt=""
-                    sizes="(max-width: 767px) 70vw, (max-width: 1023px) 50vw, 34vw"
-                    quality={80}
-                    priority={index === 0}
-                    className="transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </span>
-                <span className="mt-3 flex items-baseline justify-between gap-3">
-                  <span className="font-display text-ink text-xl underline-offset-4 group-hover:underline">
+              <ScrollLink
+                href={tile.href}
+                className="group ap-photo-shade relative block h-full overflow-hidden rounded-2xl"
+              >
+                <CoverPhoto
+                  src={tile.image}
+                  alt=""
+                  sizes={
+                    index === 0
+                      ? "(max-width: 1023px) 100vw, 50vw"
+                      : "(max-width: 1023px) 50vw, 25vw"
+                  }
+                  quality={82}
+                  className="transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <span className="absolute inset-x-0 bottom-0 z-10 p-4 text-white sm:p-6">
+                  <span
+                    className={cn(
+                      "font-display block leading-tight",
+                      index === 0 ? "text-3xl sm:text-5xl" : "text-xl sm:text-2xl",
+                    )}
+                  >
                     {tile.name}
                   </span>
                   {tile.total ? (
-                    <span className="text-muted-foreground shrink-0 text-sm tabular-nums">
+                    <span className="mt-1 block text-sm text-white/85 tabular-nums sm:text-base">
                       {placeCount(tile.total)}
                     </span>
                   ) : null}
@@ -127,70 +163,33 @@ export default async function HomePage() {
 
       {content.neighbourhoods.length > 0 ? (
         <section
-          className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24"
+          className="mx-auto max-w-[84rem] px-4 py-20 sm:px-6 sm:py-28"
           aria-labelledby="neighbourhoods"
         >
-          <h2 id="neighbourhoods" className="font-display text-ink text-3xl sm:text-5xl">
+          <h2
+            id="neighbourhoods"
+            className="font-display text-ink text-4xl leading-[1.04] sm:text-6xl"
+          >
             Places by neighbourhood
           </h2>
-          <div className="mt-8 grid gap-x-10 gap-y-12 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
-            {content.neighbourhoods.map((area) => {
-              const search = content.searches.find(({ query }) =>
-                query.toLowerCase().endsWith(` in ${area.name.toLowerCase()}`),
-              );
-              const page = content.areas.find(
-                ({ name }) => name.toLowerCase() === area.name.toLowerCase(),
-              );
-              return (
-                <div key={area.name}>
-                  <h3 className="border-foreground flex items-baseline justify-between gap-3 border-b-2 pb-3">
-                    <span className="font-display text-ink text-xl">{area.name}</span>
-                    <span className="text-muted-foreground text-sm tabular-nums">
-                      {area.total}
-                    </span>
-                  </h3>
-                  <ul>
-                    {area.places.map((place) => (
-                      <li key={place.slug} className="border-border border-b">
-                        <Link
-                          href={`/b/${place.slug}`}
-                          className="group flex min-h-12 items-center justify-between gap-3 py-2"
-                        >
-                          <span className="min-w-0 truncate font-medium underline-offset-4 group-hover:underline">
-                            {place.name}
-                          </span>
-                          {place.kind ? (
-                            <span className="text-muted-foreground max-w-[45%] shrink-0 truncate text-sm">
-                              {place.kind}
-                            </span>
-                          ) : null}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {page || search ? (
-                    <Link
-                      href={
-                        page
-                          ? `/areas/${page.slug}`
-                          : `/search?q=${encodeURIComponent(search!.query)}`
-                      }
-                      className="text-sea mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-                    >
-                      {page ? `See all in ${area.name}` : search!.query}
-                      <ArrowRight className="size-4" aria-hidden />
-                    </Link>
-                  ) : null}
-                </div>
-              );
-            })}
+          <NeighbourhoodExplorer neighbourhoods={content.neighbourhoods} />
+          <div className="border-border mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+            <p className="text-muted-foreground text-sm">{PLACEHOLDER_PHOTO_NOTE}</p>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/areas/pune">
+                See every place in Pune
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </Button>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <div className="h-20 sm:h-28" />
+      )}
 
       {content.services.length > 1 ? (
         <section
-          className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-24"
+          className="mx-auto max-w-[84rem] px-4 pb-20 sm:px-6 sm:pb-24"
           aria-labelledby="common-services"
         >
           <h2 id="common-services" className="font-display text-ink text-3xl sm:text-5xl">
@@ -213,32 +212,34 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="bg-secondary" aria-labelledby="biz-cta">
-        <div className="grid lg:grid-cols-2">
-          <div className="w-full px-4 py-14 sm:px-6 sm:py-20 lg:ml-auto lg:max-w-[40rem] lg:py-28 lg:pr-16">
-            <h2
-              id="biz-cta"
-              className="font-display text-ink max-w-[16ch] text-3xl text-balance sm:text-5xl"
-            >
-              Run a business in Pune?
-            </h2>
-            <p className="text-muted-foreground mt-5 max-w-md text-lg leading-relaxed">
-              Add your menu or services, your prices, and your hours. When someone nearby
-              searches for what you do, they’ll find you.
-            </p>
-            <Button asChild className="mt-8" size="lg">
-              <Link href="/business/onboarding">List your business</Link>
-            </Button>
-          </div>
-          <div className="relative min-h-72 lg:min-h-full">
-            <CoverPhoto
-              src={MEDIA.barberCut}
-              alt=""
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              quality={80}
-              loading="lazy"
-            />
-          </div>
+      <section
+        className="bg-night relative isolate overflow-hidden text-white"
+        aria-labelledby="biz-cta"
+      >
+        <div className="absolute inset-0 -z-10">
+          <CoverPhoto
+            src={MEDIA.loginAtmosphere}
+            alt=""
+            sizes="100vw"
+            quality={82}
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-linear-to-t from-[#061411] via-[#061411]/80 to-[#061411]/45 lg:bg-linear-to-r lg:from-[#061411]/95 lg:via-[#061411]/70 lg:to-[#061411]/10" />
+        </div>
+        <div className="mx-auto max-w-[84rem] px-4 pt-48 pb-16 sm:px-6 lg:py-40">
+          <h2
+            id="biz-cta"
+            className="font-display max-w-[14ch] text-4xl leading-[1.02] text-balance sm:text-6xl lg:text-7xl"
+          >
+            Run a business in Pune?
+          </h2>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-white/85">
+            Add your menu or services, your prices, and your hours. When someone nearby
+            searches for what you do, they’ll find you.
+          </p>
+          <Button asChild className="ap-button-gold mt-9" size="lg">
+            <Link href="/business/onboarding">List your business</Link>
+          </Button>
         </div>
       </section>
     </main>

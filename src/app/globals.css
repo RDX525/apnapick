@@ -58,6 +58,9 @@
   --radius-2xl: calc(var(--radius) * 1.2);
   --radius-3xl: calc(var(--radius) * 1.4);
   --color-star: var(--star);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-night: #0a2621;
 }
 
 :root {
@@ -66,19 +69,19 @@
   --ap-header-offset: calc(var(--ap-chrome-top) + var(--ap-header-height) + 1rem);
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #1f141b;
+  --foreground: #121a18;
   --card: #ffffff;
-  --card-foreground: #1f141b;
+  --card-foreground: #121a18;
   --popover: #ffffff;
-  --popover-foreground: #1f141b;
-  --primary: #6a1b4d;
+  --popover-foreground: #121a18;
+  --primary: #0e4b42;
   --primary-foreground: #ffffff;
-  --brand-secondary: #8a2c67;
-  --secondary: #f6f0f4;
-  --secondary-foreground: #3d1f31;
-  --muted: #f7f3f6;
-  --muted-foreground: #6b5a65;
-  --accent: #a35a00;
+  --brand-secondary: #176a5d;
+  --secondary: #eff4f2;
+  --secondary-foreground: #16322c;
+  --muted: #f3f6f5;
+  --muted-foreground: #56645f;
+  --accent: #8a5a00;
   --accent-foreground: #ffffff;
   --destructive: #b42318;
   --success: #166534;
@@ -90,32 +93,34 @@
   --info: #075985;
   --info-surface: rgb(7 89 133 / 8%);
   --info-border: rgb(7 89 133 / 18%);
-  --border: rgb(61 20 45 / 13%);
-  --input: rgb(61 20 45 / 30%);
-  --ring: #8a2c67;
-  --ink: #1f141b;
-  --mist: #f7f3f6;
-  --sea: #7d2259;
-  --brand-pick: #7d2259;
-  --surface-shadow: rgb(61 20 45 / 14%);
-  --brand-on: #fff7fb;
-  --brand-panel-start: #4a1036;
-  --brand-panel-end: #4a1036;
-  --chart-1: #7d2259;
-  --chart-2: #a35a00;
-  --chart-3: #8c7a86;
-  --chart-4: #b0608f;
-  --chart-5: #6b5a65;
-  --radius: 0.625rem;
+  --border: rgb(14 50 43 / 13%);
+  --input: rgb(14 50 43 / 30%);
+  --ring: #176a5d;
+  --ink: #0f1c19;
+  --mist: #f3f6f5;
+  --sea: #0e5c50;
+  --brand-pick: #0e6a5b;
+  --surface-shadow: rgb(10 34 29 / 16%);
+  --brand-on: #f4faf8;
+  --brand-panel-start: #0a2621;
+  --brand-panel-end: #0a2621;
+  --chart-1: #0e5c50;
+  --chart-2: #c98512;
+  --chart-3: #7d8f89;
+  --chart-4: #4a9c8c;
+  --chart-5: #56645f;
+  --radius: 0.75rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1f141b;
-  --sidebar-primary: #6a1b4d;
+  --sidebar-foreground: #121a18;
+  --sidebar-primary: #0e4b42;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f6f0f4;
-  --sidebar-accent-foreground: #3d1f31;
-  --sidebar-border: rgb(61 20 45 / 13%);
-  --sidebar-ring: #8a2c67;
-  --star: #d98200;
+  --sidebar-accent: #eff4f2;
+  --sidebar-accent-foreground: #16322c;
+  --sidebar-border: rgb(14 50 43 / 13%);
+  --sidebar-ring: #176a5d;
+  --star: #d98a00;
+  --gold: #f4b840;
+  --gold-ink: #221700;
 }
 
 @media (min-width: 640px) {
@@ -126,21 +131,21 @@
 
 .dark {
   color-scheme: dark;
-  --background: #161014;
-  --foreground: #f8f1f5;
-  --card: #1f171c;
-  --card-foreground: #f8f1f5;
-  --popover: #261c22;
-  --popover-foreground: #f8f1f5;
-  --primary: #f0a8cf;
-  --primary-foreground: #3a0b29;
-  --brand-secondary: #e08fbd;
-  --secondary: #2c2128;
-  --secondary-foreground: #f3e4ec;
-  --muted: #241b20;
-  --muted-foreground: #b8a5b0;
-  --accent: #f3b24d;
-  --accent-foreground: #2c1a00;
+  --background: #0b1210;
+  --foreground: #eef5f2;
+  --card: #131d1a;
+  --card-foreground: #eef5f2;
+  --popover: #182421;
+  --popover-foreground: #eef5f2;
+  --primary: #f4b840;
+  --primary-foreground: #221700;
+  --brand-secondary: #7fd0bd;
+  --secondary: #1c2925;
+  --secondary-foreground: #dfece7;
+  --muted: #16211e;
+  --muted-foreground: #a3b4ae;
+  --accent: #f4b840;
+  --accent-foreground: #221700;
   --destructive: #f87171;
   --success: #86efac;
   --success-surface: rgb(134 239 172 / 9%);
@@ -151,31 +156,31 @@
   --info: #7dd3fc;
   --info-surface: rgb(125 211 252 / 9%);
   --info-border: rgb(125 211 252 / 20%);
-  --border: rgb(255 235 246 / 13%);
-  --input: rgb(255 235 246 / 28%);
-  --ring: #f0a8cf;
-  --ink: #f8f1f5;
-  --mist: #1f171c;
-  --sea: #f0a8cf;
-  --brand-pick: #f0a8cf;
+  --border: rgb(222 245 237 / 13%);
+  --input: rgb(222 245 237 / 28%);
+  --ring: #f4b840;
+  --ink: #f3f9f7;
+  --mist: #131d1a;
+  --sea: #86d6c4;
+  --brand-pick: #f4b840;
   --surface-shadow: rgb(0 0 0 / 48%);
-  --brand-on: #fff7fb;
-  --brand-panel-start: #3a0f2b;
-  --brand-panel-end: #3a0f2b;
-  --chart-1: #f0a8cf;
-  --chart-2: #f3b24d;
-  --chart-3: #a08d98;
-  --chart-4: #c97aa8;
-  --chart-5: #b8a5b0;
-  --sidebar: #1f171c;
-  --sidebar-foreground: #f8f1f5;
-  --sidebar-primary: #f0a8cf;
-  --sidebar-primary-foreground: #3a0b29;
-  --sidebar-accent: #2c2128;
-  --sidebar-accent-foreground: #f3e4ec;
-  --sidebar-border: rgb(255 235 246 / 13%);
-  --sidebar-ring: #f0a8cf;
-  --star: #f3b24d;
+  --brand-on: #f4faf8;
+  --brand-panel-start: #0a2621;
+  --brand-panel-end: #0a2621;
+  --chart-1: #86d6c4;
+  --chart-2: #f4b840;
+  --chart-3: #8a9c96;
+  --chart-4: #4a9c8c;
+  --chart-5: #a3b4ae;
+  --sidebar: #131d1a;
+  --sidebar-foreground: #eef5f2;
+  --sidebar-primary: #f4b840;
+  --sidebar-primary-foreground: #221700;
+  --sidebar-accent: #1c2925;
+  --sidebar-accent-foreground: #dfece7;
+  --sidebar-border: rgb(222 245 237 / 13%);
+  --sidebar-ring: #f4b840;
+  --star: #f4b840;
 }
 
 @layer base {
@@ -213,9 +218,9 @@
 @layer utilities {
   .font-display {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    font-stretch: 112%;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-stretch: 100%;
+    font-weight: 550;
+    letter-spacing: -0.028em;
   }
 
   .ap-brand-pick {
@@ -266,6 +271,71 @@
   .ap-sticky-chrome {
     background: var(--background);
     border-bottom: 1px solid var(--border);
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+
+  /* Header resting on the homepage photograph: same controls, light on dark. */
+  .ap-chrome-overlay {
+    --foreground: #ffffff;
+    --ink: #ffffff;
+    --muted-foreground: rgb(255 255 255 / 86%);
+    --secondary: rgb(255 255 255 / 14%);
+    --secondary-foreground: #ffffff;
+    --sea: var(--gold);
+    --brand-pick: var(--gold);
+    --primary: #ffffff;
+    --primary-foreground: #0a2621;
+    --card: transparent;
+    --input: rgb(255 255 255 / 40%);
+    color: #ffffff;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .ap-button-gold.ap-button-gold {
+    background: var(--gold);
+    color: var(--gold-ink);
+  }
+
+  .ap-button-gold.ap-button-gold:hover {
+    background: color-mix(in srgb, var(--gold) 86%, white);
+  }
+
+  .ap-lift {
+    box-shadow:
+      0 1px 2px rgb(10 34 29 / 6%),
+      0 12px 32px -16px var(--surface-shadow);
+    transition:
+      transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .ap-lift:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 2px 4px rgb(10 34 29 / 6%),
+        0 28px 48px -20px color-mix(in srgb, var(--surface-shadow) 190%, transparent);
+    }
+  }
+
+  /* Keeps captions readable on any photograph. */
+  .ap-hero-photo {
+    animation: ap-settle 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ap-photo-shade::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(6 20 17 / 88%),
+      rgb(6 20 17 / 50%) 32%,
+      transparent 68%
+    );
   }
 
   .ap-surface {
@@ -539,4 +609,25 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Quieter street map, so pins and names lead. */
+.ap-leaflet .leaflet-tile-pane {
+  filter: saturate(0.45) contrast(0.96) brightness(1.03);
+}
+
+.dark .ap-leaflet .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.92) contrast(0.9);
+}
+
+@keyframes ap-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+.dark .ap-leaflet .leaflet-control-attribution,
+.dark .ap-leaflet .leaflet-control-attribution a {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
 }

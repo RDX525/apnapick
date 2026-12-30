@@ -205,7 +205,7 @@ export function DashboardShell({
 
   return (
     <div className="relative flex-1 overflow-x-clip">
-      <main className="relative mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr] lg:py-10">
+      <main className="relative mx-auto grid w-full max-w-[84rem] flex-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr] lg:py-10">
         <div className="ap-glass overflow-hidden rounded-2xl lg:hidden">
           <div className="flex min-h-16 items-center gap-3 px-4">
             <div className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-xl">

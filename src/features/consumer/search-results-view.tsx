@@ -1,5 +1,6 @@
 "use client";
 
+import { PLACEHOLDER_PHOTO_NOTE } from "@/config/visual-media";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -241,7 +242,7 @@ export function SearchResultsView({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto flex w-full max-w-[84rem] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
       <BackLink href="/" />
       <SearchBox
         initialQuery={query}
@@ -337,7 +338,7 @@ export function SearchResultsView({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)_minmax(300px,30%)] lg:gap-10">
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)_minmax(300px,34%)] lg:gap-7">
         <aside
           className={cn("h-fit space-y-4", filtersOpen ? "block" : "hidden lg:block")}
           aria-label="Filters"
@@ -504,7 +505,7 @@ export function SearchResultsView({
         </aside>
 
         <section
-          className={cn("border-border border-t", mobileMap && "hidden lg:block")}
+          className={cn("space-y-3 sm:space-y-4", mobileMap && "hidden lg:block")}
           aria-label="Search results"
           aria-busy={navigating}
         >
@@ -533,10 +534,7 @@ export function SearchResultsView({
                 key={result.businessId}
                 id={`result-${result.businessId}`}
                 tabIndex={-1}
-                className={cn(
-                  "scroll-mt-24 outline-none",
-                  activeSelectedId === result.businessId && "bg-secondary",
-                )}
+                className={cn("scroll-mt-24 rounded-2xl outline-none")}
                 onMouseEnter={() => selectBusinessSoon(result.businessId)}
                 onFocus={() => selectBusiness(result.businessId)}
               >
@@ -544,6 +542,7 @@ export function SearchResultsView({
                   result={result}
                   priority={index === 0}
                   number={index + 1}
+                  selected={activeSelectedId === result.businessId}
                   searchEventId={response.searchEventId}
                   queryNormalized={response.query.normalized}
                 />
@@ -558,6 +557,9 @@ export function SearchResultsView({
               hrefForPage={(page) => hrefFor({ page: String(page) })}
               className="pt-3"
             />
+          ) : null}
+          {results.length > 0 ? (
+            <p className="text-muted-foreground pt-2 text-sm">{PLACEHOLDER_PHOTO_NOTE}</p>
           ) : null}
         </section>
 

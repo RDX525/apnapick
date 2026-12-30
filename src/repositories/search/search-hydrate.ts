@@ -43,7 +43,10 @@ export async function hydrateSearchCandidates(
     categoriesRes,
     hoursRes,
   ] = await Promise.all([
-    supabase.from("businesses").select("id, phone, metadata, is_claimed").in("id", ids),
+    supabase
+      .from("businesses")
+      .select("id, phone, description, metadata, is_claimed")
+      .in("id", ids),
     supabase
       .from("products")
       .select("business_id, name, price_cents, is_available, deleted_at")
@@ -103,6 +106,11 @@ export async function hydrateSearchCandidates(
     if (!row.is_claimed && isImportedCatalogListing(row.id as string, metadata)) {
       priceIsUnknown.add(row.id as string);
     }
+  }
+
+  const descriptionById = new Map<string, string | null>();
+  for (const row of phonesRes.data ?? []) {
+    descriptionById.set(row.id as string, (row.description as string | null) ?? null);
   }
 
   const phoneById = new Map<string, string | null>();
@@ -199,6 +207,8 @@ export async function hydrateSearchCandidates(
 
     return {
       ...candidate,
+      description:
+        descriptionById.get(candidate.businessId) ?? candidate.description ?? null,
       priceLevel: priceIsUnknown.has(candidate.businessId) ? null : candidate.priceLevel,
       openNow:
         candidate.openNow === false && !closedIsKnown.has(candidate.businessId)

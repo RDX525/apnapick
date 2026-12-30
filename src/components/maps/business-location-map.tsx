@@ -14,12 +14,12 @@ export function BusinessLocationMap({
   position: LatLng;
 }) {
   return (
-    <div className="border-border relative isolate overflow-hidden rounded-xl border">
+    <div className="border-border relative isolate overflow-hidden rounded-2xl border">
       <DiscoveryMapPanel
         center={position}
         markers={[{ id, position, label: name }]}
         mapsEnabled
-        className="aspect-[4/3] min-h-[260px]"
+        className="aspect-[16/10] min-h-[260px]"
       />
     </div>
   );

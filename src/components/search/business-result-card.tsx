@@ -13,10 +13,9 @@ import { trackBusinessAction } from "@/lib/search/track-business-action";
 import { cn } from "@/lib/utils";
 import type { RankedSearchResult } from "@/domain/search/types";
 import type { ConsumerBusinessCard } from "@/domain/consumer/types";
-import { BusinessImage } from "@/components/media/business-image";
+import { ListingPhoto } from "@/components/media/listing-photo";
 import { getSeoCategory } from "@/config/seo-taxonomy";
 import { describeListing } from "@/lib/business/listing-kind";
-import { isUsableImageSrc } from "@/lib/media/photo-url";
 
 type CardModel = {
   businessId: string;
@@ -102,7 +101,11 @@ type Props = {
   priority?: boolean;
   /** Position in the list, matching the numbered pin on the map. */
   number?: number;
+  /** Position in an unnumbered grid. */
+  position?: number;
   selected?: boolean;
+  /** "row" sits beside a map; "tile" fills a photo grid. */
+  layout?: "row" | "tile";
   onSelect?: () => void;
   searchEventId?: string | null;
   queryNormalized?: string | null;
@@ -114,7 +117,9 @@ export const BusinessResultCard = memo(function BusinessResultCard({
   className,
   priority = false,
   number,
+  position,
   selected,
+  layout = "row",
   onSelect,
   searchEventId,
   queryNormalized,
@@ -137,7 +142,7 @@ export const BusinessResultCard = memo(function BusinessResultCard({
     });
   };
 
-  const imageSrc = isUsableImageSrc(model.coverImageUrl) ? model.coverImageUrl : null;
+  const tile = layout === "tile";
   const wa = model.phone
     ? whatsappHref(model.phone, `Hi, I found ${model.name} on ApnaPick`)
     : null;
@@ -151,49 +156,61 @@ export const BusinessResultCard = memo(function BusinessResultCard({
   const facts = [
     kind,
     model.suburb,
-    model.distanceM != null ? formatDistance(model.distanceM) : null,
+    model.distanceM != null
+      ? formatDistance(model.distanceM).replace(" ", "\u00a0")
+      : null,
     !rupeePrice && model.priceLevel ? "₹".repeat(model.priceLevel) : null,
   ].filter(Boolean);
 
   return (
     <article
       className={cn(
-        "border-border hover:bg-secondary/60 relative flex items-center gap-4 border-b py-5 transition-colors sm:gap-5",
-        selected && "bg-secondary",
+        "group relative",
+        tile
+          ? "flex flex-col"
+          : "ap-lift bg-card border-border flex items-stretch gap-4 rounded-2xl border p-2.5 sm:gap-5 sm:p-3",
+        selected && !tile && "border-sea ring-sea ring-1",
         className,
       )}
       onMouseEnter={onSelect}
       onFocusCapture={onSelect}
     >
-      {number != null ? (
-        <span
-          className="text-sea w-6 shrink-0 self-start pt-0.5 text-right text-sm font-semibold tabular-nums"
-          aria-hidden
-        >
-          {number}
-        </span>
-      ) : null}
-      {imageSrc ? (
-        <div className="bg-secondary relative size-20 shrink-0 self-start overflow-hidden rounded-lg sm:size-28">
-          <BusinessImage
-            src={imageSrc}
-            alt=""
-            fill
-            sizes="112px"
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
-            className="absolute inset-0 size-full object-cover"
-          />
-        </div>
-      ) : null}
+      <div
+        className={cn(
+          "bg-secondary relative shrink-0 overflow-hidden",
+          tile
+            ? "aspect-[4/3] rounded-2xl"
+            : "min-h-28 w-28 self-stretch rounded-xl sm:min-h-36 sm:w-44",
+        )}
+      >
+        <ListingPhoto
+          position={number != null ? number - 1 : position}
+          kind={kind}
+          categorySlug={model.categorySlugs?.[0]}
+          photoUrl={model.coverImageUrl}
+          sizes={
+            tile ? "(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw" : "176px"
+          }
+          priority={priority}
+          className="transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        {number != null ? (
+          <span
+            className="bg-night absolute top-2 left-2 grid size-7 place-items-center rounded-full text-xs font-semibold text-white tabular-nums ring-2 ring-white/90"
+            aria-hidden
+          >
+            {number}
+          </span>
+        ) : null}
+      </div>
 
-      <div className="min-w-0 flex-1">
+      <div className={cn("min-w-0 flex-1", tile ? "pt-3.5" : "self-center py-1.5")}>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h2 className="font-display text-ink text-xl leading-snug">
+          <h2 className="font-display text-ink text-lg leading-snug sm:text-xl">
             <Link
               href={`/b/${model.slug}`}
               onClick={() => track("click")}
-              className="focus-visible:after:ring-ring outline-none after:absolute after:inset-0 after:rounded-md hover:underline hover:underline-offset-4 focus-visible:after:ring-2"
+              className="focus-visible:after:ring-ring outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline hover:underline-offset-4 focus-visible:after:ring-2"
             >
               {model.name}
             </Link>
@@ -234,13 +251,20 @@ export const BusinessResultCard = memo(function BusinessResultCard({
         ) : null}
       </div>
 
-      <div className="relative z-10 flex shrink-0 gap-2">
+      <div
+        className={cn(
+          "z-10 flex shrink-0 gap-2",
+          tile
+            ? "absolute top-2.5 right-2.5 hidden sm:flex sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 [@media(hover:none)]:sm:opacity-100"
+            : "relative self-center pr-1 max-sm:flex-col sm:pr-2",
+        )}
+      >
         {wa ? (
           <Button
             asChild
             size="icon-lg"
             variant="outline"
-            className="hidden min-[420px]:inline-flex"
+            className="hidden sm:inline-flex"
           >
             <a
               href={wa}

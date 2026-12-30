@@ -105,7 +105,12 @@ export type HomepageContent = {
   neighbourhoods: {
     name: string;
     total: number;
-    places: { slug: string; name: string; kind: string | null }[];
+    places: {
+      slug: string;
+      name: string;
+      kind: string | null;
+      photoUrl: string | null;
+    }[];
   }[];
   services: { slug: string; name: string; blurb: string; href: string }[];
 };

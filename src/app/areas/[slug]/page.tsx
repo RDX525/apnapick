@@ -1,3 +1,5 @@
+import { PhotoBanner } from "@/components/layout/photo-banner";
+import { MEDIA, PLACEHOLDER_PHOTO_NOTE } from "@/config/visual-media";
 import Link from "next/link";
 import { BackLink } from "@/components/navigation/back-link";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
@@ -111,7 +113,7 @@ export default async function AreaPage({ params }: Props) {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+    <main className="mx-auto w-full max-w-[84rem] flex-1 px-4 py-6 pb-20 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(structured)}
@@ -122,21 +124,20 @@ export default async function AreaPage({ params }: Props) {
         <Breadcrumbs items={hubStub.breadcrumbs} />
       </div>
 
-      <h1 className="font-display text-ink mt-6 text-4xl leading-[1.05] sm:text-6xl">
-        Explore {label}
-      </h1>
-      <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
-        {indexable
-          ? `Discover places around ${label} by category or search.`
-          : `Explore nearby searches while more local businesses complete their profiles.`}
-      </p>
+      <PhotoBanner src={MEDIA.puneCity} title={`Explore ${label}`}>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
+          {indexable
+            ? `Discover places around ${label} by category or search.`
+            : `Explore nearby searches while more local businesses complete their profiles.`}
+        </p>
+      </PhotoBanner>
 
-      <div className="mt-4 flex flex-wrap gap-x-6">
+      <div className="mt-6 flex flex-wrap gap-2.5">
         {categories.map((c) => (
           <Link
             key={c.slug}
-            href={`/${c.slug}/${slug === "pune" ? "pune" : slug}`}
-            className="text-sea inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
+            href={`/${c.slug}/${slug}`}
+            className="bg-secondary hover:bg-foreground/10 inline-flex min-h-11 items-center rounded-xl px-4 font-medium transition-colors"
           >
             {c.name}
           </Link>
@@ -144,13 +145,13 @@ export default async function AreaPage({ params }: Props) {
       </div>
 
       <section className="mt-10" aria-labelledby="area-listings">
-        <h2 id="area-listings" className="font-display text-ink text-2xl">
+        <h2 id="area-listings" className="font-display text-ink text-4xl">
           Local businesses
         </h2>
         <div
           className={
             businesses.length > 0
-              ? "border-border mt-6 grid border-t lg:grid-cols-2 lg:gap-x-16"
+              ? "mt-7 grid grid-cols-2 gap-x-3 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
               : "mt-6"
           }
         >
@@ -162,9 +163,19 @@ export default async function AreaPage({ params }: Props) {
               actionHref={`/search?q=${encodeURIComponent(`best restaurants in ${label}`)}`}
             />
           ) : (
-            businesses.map((b) => <BusinessResultCard key={b.id} business={b} />)
+            businesses.map((b, index) => (
+              <BusinessResultCard
+                key={b.id}
+                business={b}
+                position={index}
+                layout="tile"
+              />
+            ))
           )}
         </div>
+        {businesses.length > 0 ? (
+          <p className="text-muted-foreground mt-12 text-sm">{PLACEHOLDER_PHOTO_NOTE}</p>
+        ) : null}
       </section>
     </main>
   );

@@ -105,7 +105,7 @@ async function loadHomepageContent(): Promise<HomepageContent> {
 
 const loadCachedHomepageContent = unstable_cache(
   loadHomepageContent,
-  ["homepage-content-v10"],
+  ["homepage-content-v11"],
   {
     revalidate: HOMEPAGE_REVALIDATE_SECONDS,
     tags: ["homepage", "published-businesses"],

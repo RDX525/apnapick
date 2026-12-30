@@ -23,25 +23,26 @@ export function AuthShell({
 
   return (
     <main className="grid w-full flex-1 lg:grid-cols-2">
-      <section className="ap-brand-panel relative hidden overflow-hidden lg:block">
-        <div className="relative z-10 flex h-1/2 flex-col justify-between p-12 xl:p-16">
-          <Link href="/" className="font-display text-brand-on text-2xl">
-            ApnaPick
-          </Link>
-          <h2 className="font-display max-w-[15ch] text-5xl leading-[1.04] text-balance xl:text-6xl">
-            {isReviewer
-              ? "Share what it was really like."
-              : "Be found for what you do best."}
-          </h2>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 h-1/2">
+      <section className="bg-night relative isolate hidden overflow-hidden text-white lg:block">
+        <div className="absolute inset-0 -z-10">
           <CoverPhoto
             src={isReviewer ? MEDIA.pavBhaji : MEDIA.loginAtmosphere}
             alt=""
             sizes="50vw"
-            quality={80}
+            quality={85}
             priority
           />
+          <div className="absolute inset-0 bg-linear-to-t from-[#061411]/95 via-[#061411]/35 to-[#061411]/65" />
+        </div>
+        <div className="flex h-full flex-col justify-between p-12 xl:p-16">
+          <Link href="/" className="font-display text-3xl">
+            Apna<span className="text-gold">Pick</span>
+          </Link>
+          <h2 className="font-display max-w-[15ch] text-6xl leading-none text-balance xl:text-7xl">
+            {isReviewer
+              ? "Share what it was really like."
+              : "Be found for what you do best."}
+          </h2>
         </div>
       </section>
 

@@ -24,6 +24,7 @@ export const MEDIA = {
   pavBhaji: "/images/Pav%20Bhaji.jpeg",
   vegBowl: "/media/site/veg-bowl.jpg",
   coffee: "/media/site/coffee.jpg",
+  cafeCoffee: "/media/cafe-coffee.jpg",
   barberCut: "/media/site/barber-cut.jpg",
   plumberWork: "/media/site/plumber-work.jpg",
 } as const;
@@ -123,4 +124,50 @@ export function categoryCover(slug?: string | null, label?: string | null): stri
 
 export function itemCover(name: string): string {
   return ITEM_IMAGES[name.toLowerCase()] ?? MEDIA.foodDining;
+}
+
+/**
+ * Stand-in photographs by type of place, used until an owner adds their own.
+ * Anywhere these appear, the page says so (see PLACEHOLDER_PHOTO_NOTE).
+ */
+const KIND_PHOTOS: [RegExp, string[]][] = [
+  [/pizza|italian/, [MEDIA.pizza]],
+  [/chinese|asian|thai|japanese|korean/, [MEDIA.noodles]],
+  [/coffee|caf[eé]|bakery|tea|dessert/, [MEDIA.cafes, MEDIA.coffee, MEDIA.cafeCoffee]],
+  [/fast food|street|snack/, [MEDIA.pavBhaji, MEDIA.misalPav]],
+  [/indian|maharashtrian|punjabi|mughlai/, [MEDIA.curry, MEDIA.thali, MEDIA.biryani]],
+  [/vegetarian|vegan|salad/, [MEDIA.vegBowl, MEDIA.thali]],
+  [/hair|barber|salon|groom/, [MEDIA.barberCut, MEDIA.barbers]],
+  [
+    /restaurant|food|dining/,
+    [
+      MEDIA.restaurants,
+      MEDIA.loginAtmosphere,
+      MEDIA.thali,
+      MEDIA.curry,
+      MEDIA.vegBowl,
+      MEDIA.misalPav,
+    ],
+  ],
+  [
+    /burger|chicken|american|seafood|middle eastern/,
+    [MEDIA.loginAtmosphere, MEDIA.restaurants],
+  ],
+];
+
+export const PLACEHOLDER_PHOTO_NOTE =
+  "Photos show the type of place until the owner adds their own.";
+
+/**
+ * `position` is the place's position in a list, so neighbours of the same kind
+ * get different photographs. Without it, the widest scene is used.
+ */
+export function listingCover(
+  kind?: string | null,
+  categorySlug?: string | null,
+  position = 0,
+): string {
+  const key = (kind ?? "").toLowerCase();
+  const photos = KIND_PHOTOS.find(([pattern]) => pattern.test(key))?.[1];
+  return photos ? photos[position % photos.length]! : categoryCover(categorySlug, kind);
 }

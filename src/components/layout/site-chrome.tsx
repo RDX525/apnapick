@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeMenu } from "@/components/theme/theme-menu";
@@ -20,9 +20,24 @@ import {
 
 import { navLinkIsActive, primaryNavForArea } from "@/config/site-nav";
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
+/** True while the page sits at the top, where the homepage photo shows behind. */
+function useAtTop() {
+  return useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY < 24,
+    () => true,
+  );
+}
+
 export function SiteHeader({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const overlay = useAtTop() && pathname === "/";
   const { area, setArea, locating, placeLabel } = useDiscoveryArea();
   const links = useMemo(() => primaryNavForArea(area), [area]);
 
@@ -47,10 +62,15 @@ export function SiteHeader({ className }: { className?: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className="ap-sticky-chrome sticky top-0 z-50 [padding-top:var(--ap-chrome-top)]">
+      <div
+        className={cn(
+          "ap-sticky-chrome sticky top-0 z-50 [padding-top:var(--ap-chrome-top)]",
+          overlay && "ap-chrome-overlay",
+        )}
+      >
         <header
           className={cn(
-            "mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6",
+            "mx-auto flex h-14 max-w-[84rem] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6",
             className,
           )}
         >

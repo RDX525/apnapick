@@ -5,10 +5,10 @@ import { describeListing } from "@/lib/business/listing-kind";
 export function groupByNeighbourhood(
   businesses: Pick<
     ConsumerBusinessCard,
-    "slug" | "name" | "suburb" | "description" | "categoryLabel"
+    "slug" | "name" | "suburb" | "description" | "categoryLabel" | "coverImageUrl"
   >[],
   maxGroups = 4,
-  maxPlaces = 6,
+  maxPlaces = 8,
 ): HomepageContent["neighbourhoods"] {
   const groups = new Map<string, HomepageContent["neighbourhoods"][number]>();
   for (const business of businesses) {
@@ -23,6 +23,7 @@ export function groupByNeighbourhood(
         slug: business.slug,
         name: business.name,
         kind: describeListing(business.description, business.categoryLabel).kind,
+        photoUrl: business.coverImageUrl ?? null,
       });
     }
     groups.set(name, group);

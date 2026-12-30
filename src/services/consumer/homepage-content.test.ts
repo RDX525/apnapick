@@ -23,6 +23,7 @@ describe("groupByNeighbourhood", () => {
     suburb,
     description: null,
     categoryLabel: "Cafés",
+    coverImageUrl: null,
   });
 
   it("puts the busiest neighbourhood first and counts every place", () => {

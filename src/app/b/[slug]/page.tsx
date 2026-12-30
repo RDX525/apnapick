@@ -1,3 +1,5 @@
+import { CoverPhoto } from "@/components/media/cover-photo";
+import { listingCover } from "@/config/visual-media";
 import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -179,7 +181,7 @@ export default async function BusinessProfilePage({ params }: Props) {
   ].filter((section): section is [string, string] => section != null);
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-28 sm:px-6 lg:pb-16">
+    <main className="mx-auto w-full max-w-[84rem] flex-1 px-4 pt-4 pb-28 sm:px-6 lg:pb-16">
       <BusinessProfileViewBeacon businessId={business.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(jsonLd)} />
 
@@ -189,7 +191,7 @@ export default async function BusinessProfilePage({ params }: Props) {
       </div>
 
       {business.photos.length > 0 ? (
-        <div className="mb-8 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:auto-cols-fr sm:grid-flow-col sm:overflow-hidden sm:rounded-xl">
+        <div className="mb-8 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:auto-cols-fr sm:grid-flow-col sm:overflow-hidden sm:rounded-3xl">
           {business.photos.slice(0, 3).map((photo, index) => (
             <div
               key={photo.id}
@@ -214,11 +216,24 @@ export default async function BusinessProfilePage({ params }: Props) {
             </div>
           ))}
         </div>
-      ) : null}
+      ) : (
+        <div className="bg-secondary relative mb-8 h-64 overflow-hidden rounded-3xl sm:h-[26rem]">
+          <CoverPhoto
+            src={listingCover(kind, business.categorySlugs?.[0])}
+            sizes="(max-width: 1343px) 100vw, 1344px"
+            quality={82}
+            priority
+            className="object-[50%_55%]"
+          />
+          <p className="absolute bottom-3 left-3 rounded-lg bg-[#061411]/80 px-3 py-1.5 text-xs text-white">
+            Stand-in photo. The owner hasn’t added one yet.
+          </p>
+        </div>
+      )}
 
       <header className="border-border grid gap-8 border-b pb-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-        <div className="flex flex-col justify-center">
-          <h1 className="font-display text-ink text-4xl leading-[1.05] text-balance sm:text-6xl">
+        <div>
+          <h1 className="font-display text-ink text-[2.75rem] leading-none text-balance sm:text-7xl">
             {business.name}
           </h1>
           <div className="text-muted-foreground mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-lg">
