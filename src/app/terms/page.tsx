@@ -26,6 +26,10 @@ export default function TermsPage() {
           title: "Platform availability",
           body: "Features may change as the service improves. We may restrict content or accounts when needed for security, legal compliance, or user safety.",
         },
+        {
+          title: "Photo credits",
+          body: "“Katakirr Misal Pav” by Ankushkr2020, via Wikimedia Commons, is used under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0) and may be resized or cropped. Other site photography is from Unsplash and Pexels contributors.",
+        },
       ]}
     />
   );

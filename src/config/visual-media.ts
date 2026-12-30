@@ -1,38 +1,31 @@
 /** Optimized editorial photography. Parent surfaces provide a visual fallback. */
-const unsplash = (photoId: string, width = 1800) =>
-  `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=${width}&q=80`;
-
 export const MEDIA = {
   puneCity: "/images/shaniwar-wada-cover.jpg",
-  loginAtmosphere: unsplash("photo-1517248135467-4c7edcad34c4", 1200),
-  restaurants: unsplash("photo-1414235077428-338989a2e8c0"),
-  foodDining: unsplash("photo-1414235077428-338989a2e8c0"),
-  cafes: unsplash("photo-1501339847302-ac426a4a7cbb", 1200),
-  barbers: unsplash("photo-1503951914875-452162b0f3f1", 1200),
-  plumbers: unsplash("photo-1585704032915-c3400ca199e7", 1200),
-  beauty: unsplash("photo-1540555700478-4be289fbecef"),
-  clothingFashion: unsplash("photo-1483985988355-763728e1935b"),
-  shoppingRetail: unsplash("photo-1472851294608-062f824d29cc"),
-  homeRepair: unsplash("photo-1581578731548-c64695cc6952"),
-  fitnessSports: unsplash("photo-1534438327276-14e5300c3a48"),
-  healthWellness: unsplash("photo-1544367567-0f2fcb009e0b"),
-  automotive: unsplash("photo-1487754180451-c456f719a1fc"),
-  educationLearning: unsplash("photo-1524995997946-a1c2e315a42f"),
-  curry: unsplash("photo-1742599361574-6fb156181466", 1200),
-  biryani:
-    "https://images.pexels.com/photos/34382327/pexels-photo-34382327.jpeg?auto=compress&cs=tinysrgb&w=1200",
-  pizza: unsplash("photo-1574071318508-1cdbab80d002", 900),
-  noodles: unsplash("photo-1569718212165-3a8278d5f624", 900),
+  loginAtmosphere: "/media/site/login-atmosphere.jpg",
+  restaurants: "/media/site/restaurants.jpg",
+  foodDining: "/media/site/restaurants.jpg",
+  cafes: "/media/site/cafes.jpg",
+  barbers: "/media/site/barbers.jpg",
+  plumbers: "/media/site/plumbers.jpg",
+  beauty: "/media/site/beauty.jpg",
+  clothingFashion: "/media/site/clothing-fashion.jpg",
+  shoppingRetail: "/media/site/shopping-retail.jpg",
+  homeRepair: "/media/site/home-repair.jpg",
+  fitnessSports: "/media/site/fitness-sports.jpg",
+  healthWellness: "/media/site/health-wellness.jpg",
+  automotive: "/media/site/automotive.jpg",
+  educationLearning: "/media/site/education-learning.jpg",
+  curry: "/media/site/curry.jpg",
+  biryani: "/media/site/biryani.jpg",
+  pizza: "/media/site/pizza.jpg",
+  noodles: "/media/site/noodles.jpg",
   thali: "/media/dish-thali.jpg",
-  misalPav:
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Katakirr_Misal_Pav.jpg/1920px-Katakirr_Misal_Pav.jpg",
+  misalPav: "/media/site/misal-pav.jpg",
   pavBhaji: "/images/Pav%20Bhaji.jpeg",
-  vegBowl: unsplash("photo-1512621776951-a57141f2eefd", 900),
-  coffee:
-    "https://images.pexels.com/photos/16128085/pexels-photo-16128085.jpeg?auto=compress&cs=tinysrgb&w=1200",
-  barberCut: unsplash("photo-1541533848490-bc8115cd6522", 1200),
-  plumberWork:
-    "https://images.pexels.com/photos/32588548/pexels-photo-32588548.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  vegBowl: "/media/site/veg-bowl.jpg",
+  coffee: "/media/site/coffee.jpg",
+  barberCut: "/media/site/barber-cut.jpg",
+  plumberWork: "/media/site/plumber-work.jpg",
 } as const;
 
 const CATEGORY_IMAGES: Record<string, string> = {
